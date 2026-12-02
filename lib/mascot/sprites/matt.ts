@@ -8,7 +8,7 @@ const H = 52;
 const HX = 8; // head left
 const HY = 1; // head top
 
-// 16 x 18 head. Mouth is left to the face overlay.
+// 16 x 18 head with eyes, brows and ears. Mouth is left to the face overlay.
 const HEAD = [
   '.....kkkkkk.....',
   '...kkkkhhkkkk...',
@@ -16,11 +16,11 @@ const HEAD = [
   '.kkkhkkkkkkkkkk.',
   '.kkkssssssskkkk.',
   '.kssssssssssssk.',
-  'sGGGGGGsGGGGGGss',
-  'sGLggggGLggggGss',
-  '.sGgggGsGgggGss.',
-  '..sGGGssSGGGss..',
-  '.sssssSSSssssss.',
+  '.sskkksssskkkss.',
+  'SssseissssiesssS',
+  'SssssssSSssssssS',
+  '.ssssssSSssssss.',
+  '.sssssSSSSsssss.',
   '.sbbbbbbbbbbbbs.',
   '.bbbbbbbbbbbbbb.',
   '.bbbbbbbbbbbbbb.',
@@ -28,6 +28,14 @@ const HEAD = [
   '...bbbbbbbbbb...',
   '.....ssssss.....',
   '.....ssssss.....',
+];
+
+// Aviators, pasted over the eyes only for the outfits that wear them.
+const GLASSES = [
+  '.GGGGGGGGGGGGGG.',
+  '.GLgggG..GLgggG.',
+  '.GggggG..GggggG.',
+  '..GGGG....GGGG..',
 ];
 
 type Grid = string[][];
@@ -46,6 +54,7 @@ type Look = {
   colours: Record<string, string>;
   longSleeves: boolean;
   bareLegs: boolean;
+  sunglasses: boolean;
   torso(g: Grid, y: number): void;
   extras?(g: Grid, y: number, hy: number): void;
 };
@@ -55,6 +64,7 @@ const looks: Record<Outfit, Look> = {
     colours: { t: '#262a33', T: '#1c1f27', v: '#7d5bc4', o: '#F58200', p: '#2d3646', f: '#e9e5dc', w: '#c9b48a' },
     longSleeves: false,
     bareLegs: false,
+    sunglasses: false,
     torso(g, y) {
       // purple wing print with a small orange word, like his favourite tee (no licensed logo)
       rect(g, 10, y + 22, 3, 1, 'v'); rect(g, 19, y + 22, 3, 1, 'v');
@@ -67,6 +77,7 @@ const looks: Record<Outfit, Look> = {
     colours: { t: '#3b2f55', T: '#2c2342', d: '#ACBDBA', p: '#16181e', f: '#e9e5dc', w: '#c9b48a' },
     longSleeves: true,
     bareLegs: false,
+    sunglasses: false,
     torso(g, y) {
       rect(g, 10, y + 17, 12, 2, 'T'); // hood folded round the neck
       rect(g, 14, y + 19, 1, 4, 'd'); rect(g, 17, y + 19, 1, 4, 'd'); // drawstrings
@@ -74,16 +85,16 @@ const looks: Record<Outfit, Look> = {
     },
   },
   basketball: {
-    colours: { t: '#F58200', T: '#c86a00', x: '#06070E', p: '#F58200', f: '#f2efe8', w: '#c9b48a', r: '#F6384D' },
+    colours: { t: '#F58200', T: '#c86a00', x: '#06070E', p: '#F58200', f: '#f2efe8', w: '#c9b48a' },
     longSleeves: false,
     bareLegs: true,
+    sunglasses: false,
     torso(g, y) {
       rect(g, 8, y + 17, 2, 12, 'x'); rect(g, 22, y + 17, 2, 12, 'x'); // armholes
       rect(g, 12, y + 17, 8, 1, 'x'); // collar
-      rect(g, 14, y + 21, 4, 5, 'x'); rect(g, 15, y + 22, 2, 3, 't'); // number panel
+      for (const x of [13, 17]) paste(g, ['xxx', '..x', '..x', '.x.', '.x.'], x, y + 21); // number 77
     },
     extras(g, y, hy) {
-      rect(g, HX + 1, hy + 3, 14, 1, 'r'); // headband
       rect(g, 10, y + 31, 1, 6, 'x'); rect(g, 21, y + 31, 1, 6, 'x'); // shorts stripe
     },
   },
@@ -91,6 +102,7 @@ const looks: Record<Outfit, Look> = {
     colours: { t: '#22365f', T: '#18284a', n: '#0d0f14', p: '#1b2742', f: '#2a1a10', w: '#d7dde0', W: '#ffffff' },
     longSleeves: true,
     bareLegs: false,
+    sunglasses: true,
     torso(g, y) {
       rect(g, 13, y + 17, 6, 12, 'n'); // dark shirt
       rect(g, 12, y + 17, 1, 7, 'T'); rect(g, 19, y + 17, 1, 7, 'T'); // lapels
@@ -102,6 +114,7 @@ const looks: Record<Outfit, Look> = {
     colours: { t: '#ece3d2', T: '#d6cbb6', y: '#3a3530', p: '#e8705e', f: '#7A542E', w: '#c9b48a' },
     longSleeves: false,
     bareLegs: true,
+    sunglasses: true,
     torso(g, y) {
       // palm print
       for (const [x, j] of [[10, 21], [14, 24], [19, 20], [11, 27], [18, 27], [21, 24]]) {
@@ -112,7 +125,7 @@ const looks: Record<Outfit, Look> = {
   },
 };
 
-const base = { k: '#15100c', h: '#3a2d24', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', c: '#cfd6da', m: '#2a120c', e: '#efe7da' };
+const base = { k: '#15100c', h: '#3a2d24', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', i: '#120c09', c: '#cfd6da', m: '#2a120c', e: '#efe7da' };
 
 function frame(o: Outfit, p: Pose): string[] {
   const L = looks[o];
@@ -143,6 +156,7 @@ function frame(o: Outfit, p: Pose): string[] {
   rect(g, 17, y + 30 + legH, 6, 2, 'f');
   // head last so the beard sits over the collar
   paste(g, HEAD, HX + p.lean, hy);
+  if (L.sunglasses) paste(g, GLASSES, HX + p.lean, hy + 6);
   L.extras?.(g, y, hy);
   return g.map((r) => r.join(''));
 }
