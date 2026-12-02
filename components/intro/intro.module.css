@@ -1,0 +1,48 @@
+.swarm {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--black) 70%, transparent));
+}
+
+.controls {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+}
+
+.controls button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ash);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--black) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ash) 25%, transparent);
+  backdrop-filter: blur(10px);
+}
+.controls button:hover { color: var(--orange); }
+
+.sceneLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  transition: opacity 600ms ease;
+}
+.sceneLayer[data-fading='true'] { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneLayer { transition: opacity 200ms linear; }
+}
