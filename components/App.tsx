@@ -35,6 +35,7 @@ export function App() {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [paths, setPaths] = useState<CursorPath[]>([]);
   const reduced = useRef(false);
+  const tier = useRef<'full' | 'still'>('full'); // until SceneGate reports; phones report 'still' almost at once
   const audio = useRef<Audio | null>(null);
 
   const send = useCallback((e: IntroEvent) => setPhase((p) => reduce(p, e)), []);
@@ -73,11 +74,13 @@ export function App() {
     if (phase !== 'idle') return;
     audio.current?.unlock();
     audio.current?.play('crtOn');
-    if (reduced.current) send('skip');
+    // Reduced motion and the still tier (phones, slow devices) get a short fade instead of the full intro (spec 3.7).
+    if (reduced.current || tier.current === 'still') send('skip');
     else send('click');
   };
 
   const skip = () => send('skip');
+  const onTier = useCallback((t: 'full' | 'still') => { tier.current = t; }, []);
 
   const goTo = (id: SectionId) => {
     setActive(id);
@@ -126,6 +129,7 @@ export function App() {
               if (h) requestAnimationFrame(() => goTo(h.section));
             }}
             onCrtClick={start}
+            onTier={onTier}
           />
         </div>
       )}
@@ -173,7 +177,7 @@ export function App() {
             a.setMuted(!a.muted());
             setMuted(a.muted());
           }}
-          onReplay={() => send('replay')}
+          onReplay={() => send(reduced.current ? 'skip' : 'replay')}
         />
       )}
     </>

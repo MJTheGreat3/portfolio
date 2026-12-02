@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { detectTier, probeFps, readTierInput, type Tier } from '@/lib/device';
 import type { IntroPhase } from '@/lib/intro';
 import { StillScene } from './StillScene';
+import { SceneBoundary } from './SceneBoundary';
 
 const DeskScene = dynamic(() => import('./DeskScene').then((m) => m.DeskScene), { ssr: false });
 
@@ -44,6 +45,11 @@ export function SceneGate(props: Props) {
   }, [tier, onTier]);
 
   // Until the tier is known, and whenever it is 'still', show the still image: fast first paint everywhere.
-  if (tier !== 'full') return <StillScene phase={props.phase} onHotspot={props.onHotspot} onCrtClick={props.onCrtClick} />;
-  return <DeskScene {...props} />;
+  const still = <StillScene phase={props.phase} onHotspot={props.onHotspot} onCrtClick={props.onCrtClick} />;
+  if (tier !== 'full') return still;
+  return (
+    <SceneBoundary fallback={still} onError={() => setTier('still')}>
+      <DeskScene {...props} />
+    </SceneBoundary>
+  );
 }

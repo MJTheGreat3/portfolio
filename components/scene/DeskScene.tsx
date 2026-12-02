@@ -156,7 +156,7 @@ export function DeskScene({ phase, pushIn, onPushDone, onHotspot, onCrtClick }: 
         shadows
         dpr={[1, 2]}
         camera={{ position: CAMERA.start, fov: CAMERA.fov }}
-        gl={{ antialias: true, preserveDrawingBuffer: true }}
+        gl={{ antialias: true }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.domElement.addEventListener('webglcontextlost', (e) => {

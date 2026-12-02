@@ -35,7 +35,9 @@ export function readTierInput(): Omit<TierInput, 'fps'> {
   const nav = navigator as Navigator & { deviceMemory?: number };
   let webgl = false;
   try {
-    webgl = !!document.createElement('canvas').getContext('webgl2');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    webgl = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // release the probe context
   } catch {
     webgl = false;
   }

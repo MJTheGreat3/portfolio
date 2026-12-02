@@ -77,7 +77,7 @@
 .primary:hover, .secondary:hover { transform: translateY(-2px); }
 
 @media (max-width: 900px) {
-  .home { grid-template-columns: 1fr; padding-right: clamp(24px, 6vw, 96px); padding-bottom: 96px; }
+  .home { grid-template-columns: 1fr; padding-bottom: 96px; }
   .homeMascot { order: -1; min-height: 180px; }
 }
 
@@ -174,9 +174,14 @@
 .footer { margin: 48px 0 0; font-size: 13px; }
 
 @media (max-width: 700px) {
-  .section { grid-template-columns: 1fr; padding-right: clamp(24px, 6vw, 96px); padding-bottom: 96px; }
+  .section { grid-template-columns: 1fr; padding-bottom: 96px; }
   .mascotSlot > * { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card, .card:hover { transition: none; transform: none; }
+}
+
+/* The dock moves to the bottom at 600px; only then can the right-hand space go. */
+@media (max-width: 600px) {
+  .home, .section { padding-right: clamp(24px, 6vw, 96px); }
 }
