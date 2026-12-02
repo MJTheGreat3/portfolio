@@ -1,0 +1,18 @@
+# Matt's original photos: never commit, never ship
+private-photos/
+
+# brainstorm mockups, plan workspaces, lint config
+.superpowers/
+.impeccable/
+
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
