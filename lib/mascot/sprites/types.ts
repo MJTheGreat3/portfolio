@@ -8,6 +8,7 @@ export type SpriteSheet = {
   frames: Record<string, string[]>; // `${state}-${n}`
   faces: Record<Face, string[]>; // overlay drawn at faceAt on every frame
   faceAt: [number, number];
+  faceOffsets?: Record<string, [number, number]>; // per frame, follows the head as it moves
   fps: number;
 };
 

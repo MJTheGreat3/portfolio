@@ -6,7 +6,7 @@ import { framesFor, loadSheet, type SpriteSheet } from '@/lib/mascot/sprites';
 
 type Props = { outfit: Outfit; state: MascotState; face: Face; size: number; lookAt?: { x: number; y: number } };
 
-function draw(ctx: CanvasRenderingContext2D, sheet: SpriteSheet, frame: string[], face: string[], eyeDx: number) {
+function draw(ctx: CanvasRenderingContext2D, sheet: SpriteSheet, frame: { name: string; rows: string[] }, face: string[], eyeDx: number) {
   ctx.clearRect(0, 0, sheet.w, sheet.h);
   const paint = (rows: string[], ox: number, oy: number) => {
     rows.forEach((row, y) => {
@@ -18,8 +18,9 @@ function draw(ctx: CanvasRenderingContext2D, sheet: SpriteSheet, frame: string[]
       }
     });
   };
-  paint(frame, 0, 0);
-  paint(face, sheet.faceAt[0] + eyeDx, sheet.faceAt[1]);
+  const [fx, fy] = sheet.faceOffsets?.[frame.name] ?? [0, 0];
+  paint(frame.rows, 0, 0);
+  paint(face, sheet.faceAt[0] + fx + eyeDx, sheet.faceAt[1] + fy);
 }
 
 // Height drives the scale; the canvas stays at sprite resolution and CSS scales it with crisp pixels.
