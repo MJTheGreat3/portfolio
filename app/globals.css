@@ -22,11 +22,11 @@ html, body {
   outline-offset: 3px;
 }
 
-/* Font roles. Final families are Matt's pick (Task 7 gate); these are fallbacks until then. */
+/* Font roles: set A, Matt's pick. Families are loaded by next/font in app/layout.tsx. */
 :root {
-  --font-neon: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
-  --font-accent: ui-serif, Georgia, serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-neon: var(--font-rubik), ui-rounded, system-ui, sans-serif;
+  --font-accent: var(--font-instrument), Georgia, serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
 }
 body { font-family: var(--font-body); }

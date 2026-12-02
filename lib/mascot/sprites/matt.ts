@@ -165,11 +165,12 @@ function frame(o: Outfit, p: Pose): string[] {
   return g.map((r) => r.join(''));
 }
 
+// Matt approved mouths A (none), B (thin line), C (teeth) and E (smirk); D (open grin) is out.
 const FACES = {
   neutral: ['........', '........'],
   happy: ['........', '..eeee..'],
-  surprised: ['...ii...', '...ii...'],
-  thinking: ['........', '....ii..'],
+  surprised: ['........', '..mmmm..'],
+  thinking: ['......m.', '..mmmm..'],
 };
 
 const poses: Record<string, Pose> = {

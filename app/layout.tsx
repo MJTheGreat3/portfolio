@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Inter, Instrument_Serif, JetBrains_Mono, Rubik } from 'next/font/google';
 import './globals.css';
+
+// Font set A, Matt's pick: Rubik (neon), Instrument Serif italic (accent), Inter (body), JetBrains Mono (mono).
+const rubik = Rubik({ subsets: ['latin'], weight: ['700'], variable: '--font-rubik' });
+const serif = Instrument_Serif({ subsets: ['latin'], weight: ['400'], style: ['italic'], variable: '--font-instrument' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
   title: 'Matt · Mathew Joseph',
@@ -9,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${rubik.variable} ${serif.variable} ${inter.variable} ${mono.variable}`}>
       <head>
         {/* Without JavaScript there is no intro: show the page content directly. */}
         <noscript>
