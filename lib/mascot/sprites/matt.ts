@@ -10,11 +10,11 @@ const HY = 1; // head top
 
 // 16 x 18 head with eyes, brows and ears. Mouth is left to the face overlay.
 const HEAD = [
-  '....kkkkkkkhk...',
-  '..kkhkkkkkhkkkk.',
-  '.kkkkkhkkkkkkhkk',
-  '.kkhkkkkkhkkkkk.',
-  '.kkssssssskkkkk.',
+  '....kkkhkkkkhk..',
+  '..kkkkhkkkhkkkk.',
+  '.kkkhkkkhkkkhkkk',
+  '.Skkkkhkkkkkkkk.',
+  '.Skssssssskkkkk.',
   '.kssssssssssssk.',
   '.sskkksssskkkss.',
   'SsssiessssiesssS',
@@ -29,6 +29,9 @@ const HEAD = [
   '......bbbb......',
   '.....ssssss.....',
 ];
+
+// Pompadour crest that sits one row above the head.
+const HAIR_TOP = ['......kkkkhkk...'];
 
 // Aviators, pasted over the eyes only for the outfits that wear them.
 const GLASSES = [
@@ -155,6 +158,7 @@ function frame(o: Outfit, p: Pose): string[] {
   rect(g, 9, y + 30 + legH, 6, 2, 'f');
   rect(g, 17, y + 30 + legH, 6, 2, 'f');
   // head last so the beard sits over the collar
+  paste(g, HAIR_TOP, HX + p.lean, hy - 1);
   paste(g, HEAD, HX + p.lean, hy);
   if (L.sunglasses) paste(g, GLASSES, HX + p.lean, hy + 6);
   L.extras?.(g, y, hy);
