@@ -10,11 +10,11 @@ const HY = 1; // head top
 
 // 16 x 18 head with eyes, brows and ears. Mouth is left to the face overlay.
 const HEAD = [
-  '.....kkkkkk.....',
-  '...kkkkhhkkkk...',
-  '..kkkkkkkkhkkk..',
-  '.kkkhkkkkkkkkkk.',
-  '.kkkssssssskkkk.',
+  '....kkkkkkkhk...',
+  '..kkhkkkkkhkkkk.',
+  '.kkkkkhkkkkkkhkk',
+  '.kkhkkkkkhkkkkk.',
+  '.kkssssssskkkkk.',
   '.kssssssssssssk.',
   '.sskkksssskkkss.',
   'SsssiessssiesssS',
@@ -125,7 +125,7 @@ const looks: Record<Outfit, Look> = {
   },
 };
 
-const base = { k: '#15100c', h: '#3a2d24', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', i: '#120c09', c: '#cfd6da', m: '#2a120c', e: '#efe7da' };
+const base = { k: '#15100c', h: '#4a3a2e', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', i: '#120c09', c: '#cfd6da', m: '#2a120c', e: '#efe7da' };
 
 function frame(o: Outfit, p: Pose): string[] {
   const L = looks[o];
