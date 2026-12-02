@@ -21,3 +21,12 @@ html, body {
   outline: 2px solid var(--orange);
   outline-offset: 3px;
 }
+
+/* Font roles. Final families are Matt's pick (Task 7 gate); these are fallbacks until then. */
+:root {
+  --font-neon: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-accent: ui-serif, Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+body { font-family: var(--font-body); }

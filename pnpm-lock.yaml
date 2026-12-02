@@ -14,6 +14,9 @@ importers:
       '@react-three/fiber':
         specifier: ^9.8.2
         version: 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@yogesharc/thinking-orbs':
+        specifier: ^0.1.2
+        version: 0.1.2(react@19.3.1)
       animejs:
         specifier: 5.0.0-beta.4
         version: 5.0.0-beta.4(@types/three@0.187.0)(three@0.187.0)
@@ -713,6 +716,14 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@yogesharc/thinking-orbs@0.1.2':
+    resolution: {integrity: sha512-RBUdEBdcIQEx+qO5vxT4OuvCG4zcKetXmSdL8uSKiOWqQx499td7N+LVEGMeYZI59VXxNVI88PzoMcIFzmhWTw==}
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   animejs@5.0.0-beta.4:
     resolution: {integrity: sha512-oOBa5Nu7LlUOQi4K99KESy7WVXFDN1AHOp9TVvT2zGLmM6iet7C7Y9XwnfXWGN/U02MrlZ+uTjLu252BWzj+zg==}
@@ -1890,6 +1901,10 @@ snapshots:
       vite: 8.4.0(@types/node@26.6.11)
 
   '@vitest/spy@5.1.2': {}
+
+  '@yogesharc/thinking-orbs@0.1.2(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   animejs@5.0.0-beta.4(@types/three@0.187.0)(three@0.187.0):
     optionalDependencies:
