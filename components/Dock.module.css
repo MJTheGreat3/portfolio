@@ -1,0 +1,73 @@
+.dock {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+}
+
+.panel { padding: 8px; }
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item { position: relative; display: flex; align-items: center; }
+
+.button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ash);
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), color 180ms, background 180ms;
+}
+
+.button:hover, .button:focus-visible { transform: scale(1.18); color: var(--orange); }
+.button[aria-current='true'] { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+
+.label {
+  position: absolute;
+  right: calc(100% + 12px);
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--ash);
+  background: color-mix(in srgb, var(--black) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ash) 22%, transparent);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 160ms, transform 160ms, visibility 160ms;
+  pointer-events: none;
+}
+
+.item:hover .label, .button:focus-visible + .label {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.rule { height: 1px; margin: 4px 8px; background: color-mix(in srgb, var(--ash) 20%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .label { transition: none; }
+  .button:hover, .button:focus-visible { transform: none; }
+}
+
+@media (max-width: 600px) {
+  .dock { top: auto; bottom: 12px; right: 50%; transform: translateX(50%); }
+  .list { flex-direction: row; }
+  .rule { width: 1px; height: auto; margin: 8px 2px; }
+  .label { right: auto; bottom: calc(100% + 10px); }
+}

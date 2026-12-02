@@ -1,3 +1,9 @@
+import { App } from '@/components/App';
+
 export default function Page() {
-  return <main />;
+  return (
+    <main>
+      <App />
+    </main>
+  );
 }

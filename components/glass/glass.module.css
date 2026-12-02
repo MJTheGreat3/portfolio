@@ -1,0 +1,8 @@
+.glass {
+  background: color-mix(in srgb, var(--ash) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ash) 22%, transparent);
+  border-radius: 18px;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--black) 60%, transparent);
+}

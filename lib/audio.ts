@@ -9,7 +9,7 @@ export type Audio = {
   muted(): boolean;
 };
 
-type Source = { stop(): void; onended: null | (() => void) };
+type Source = Pick<AudioScheduledSourceNode, 'stop' | 'onended'>;
 
 const KEY = 'matt.muted';
 const VOLUME = 0.12;
