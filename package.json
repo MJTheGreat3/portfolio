@@ -13,7 +13,6 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@yogesharc/thinking-orbs": "^0.1.2",
     "animejs": "5.0.0-beta.4",
