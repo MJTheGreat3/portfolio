@@ -41,10 +41,15 @@
   border: 1px solid color-mix(in srgb, var(--ash) 25%, transparent);
 }
 
-.still {
-  position: fixed;
-  inset: 0;
-  background: var(--black) center / cover no-repeat;
+.stillStage {
+  /* 16:10 stage that covers the viewport, so hotspot percentages line up with the image */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 160vh);
+  height: max(62.5vw, 100vh);
+  transform: translate(-50%, -50%);
+  background: var(--black) url('/scene-still.jpg') center / 100% 100% no-repeat;
 }
 
 .stillHotspot {
@@ -64,8 +69,8 @@
 .stillCrt {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: 22vmin;
+  top: 47.8%;
+  width: 19.6%;
   aspect-ratio: 4 / 3;
   transform: translate(-50%, -50%);
   border: 0;

@@ -15,8 +15,9 @@ test('hovering an icon reveals its label', async ({ page }) => {
 });
 
 test('Tab reaches every dock control in order', async ({ page }) => {
-  const names: string[] = [];
-  for (let i = 0; i < 8; i++) {
+  await page.getByRole('button', { name: 'Home' }).focus();
+  const names = [await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')];
+  for (let i = 0; i < 7; i++) {
     await page.keyboard.press('Tab');
     names.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? ''));
   }

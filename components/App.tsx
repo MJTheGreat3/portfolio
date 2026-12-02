@@ -1,11 +1,10 @@
 'use client';
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { SectionId } from '@/lib/sections';
 import { createAudio, type Audio } from '@/lib/audio';
+import { hotspots } from '@/lib/hotspots';
 import { Dock } from './Dock';
-
-const DeskScene = dynamic(() => import('./scene/DeskScene').then((m) => m.DeskScene), { ssr: false });
+import { SceneGate } from './scene/SceneGate';
 
 export function App() {
   const [active, setActive] = useState<SectionId>('home');
@@ -19,7 +18,16 @@ export function App() {
 
   return (
     <>
-      <DeskScene phase="idle" pushIn={false} onPushDone={() => {}} onHotspot={() => {}} onCrtClick={() => {}} />
+      <SceneGate
+        phase="idle"
+        pushIn={false}
+        onPushDone={() => {}}
+        onHotspot={(id) => {
+          const h = hotspots.find((x) => x.id === id);
+          if (h) setActive(h.section);
+        }}
+        onCrtClick={() => {}}
+      />
       <Dock
         active={active}
         onSelect={(id) => {
