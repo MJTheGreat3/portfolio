@@ -13,8 +13,8 @@ const HEAD = [
   '....kkkhkkkkhk..',
   '..kkkkhkkkhkkkk.',
   '.kkkhkkkhkkkhkkk',
-  '.Skkkkhkkkkkkkk.',
-  '.Skssssssskkkkk.',
+  '.kkkkkhkkkkkkkk.',
+  '.kkssssssskkkkk.',
   '.kssssssssssssk.',
   '.sskkksssskkkss.',
   'SsssiessssiesssS',
@@ -128,7 +128,7 @@ const looks: Record<Outfit, Look> = {
   },
 };
 
-const base = { k: '#15100c', h: '#4a3a2e', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', i: '#120c09', c: '#cfd6da', m: '#2a120c', e: '#efe7da' };
+const base = { k: '#15100c', h: '#4a3a2e', s: '#7a4a2e', S: '#5e3822', b: '#1d140e', g: '#141a26', G: '#59626b', L: '#7f8fa3', i: '#120c09', c: '#cfd6da', m: '#6b2b1e', e: '#efe7da' };
 
 function frame(o: Outfit, p: Pose): string[] {
   const L = looks[o];
@@ -167,7 +167,7 @@ function frame(o: Outfit, p: Pose): string[] {
 
 const FACES = {
   neutral: ['........', '..mmmm..'],
-  happy: ['meeeeeem', '.mmmmmm.'],
+  happy: ['m......m', '.meeeem.'],
   surprised: ['...mm...', '...mm...'],
   thinking: ['........', '....mmm.'],
 };
