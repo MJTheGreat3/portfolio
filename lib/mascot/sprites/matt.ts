@@ -166,10 +166,10 @@ function frame(o: Outfit, p: Pose): string[] {
 }
 
 const FACES = {
-  neutral: ['........', '..mmmm..'],
-  happy: ['.m....m.', '..mmmm..'],
-  surprised: ['...mm...', '...mm...'],
-  thinking: ['........', '....mmm.'],
+  neutral: ['........', '........'],
+  happy: ['........', '..eeee..'],
+  surprised: ['...ii...', '...ii...'],
+  thinking: ['........', '....ii..'],
 };
 
 const poses: Record<string, Pose> = {
