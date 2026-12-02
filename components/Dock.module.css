@@ -66,8 +66,11 @@
 }
 
 @media (max-width: 600px) {
-  .dock { top: auto; bottom: 12px; right: 50%; transform: translateX(50%); }
-  .list { flex-direction: row; }
+  .dock { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); }
+  .panel { padding: 4px; background: color-mix(in srgb, var(--black) 82%, transparent); }
+  .list { flex-direction: row; gap: 2px; }
+  .button { width: 38px; height: 38px; }
+  .button:hover, .button:focus-visible { transform: none; }
   .rule { width: 1px; height: auto; margin: 8px 2px; }
   .label { right: auto; bottom: calc(100% + 10px); }
 }

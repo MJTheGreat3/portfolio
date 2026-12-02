@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import * as siteModule from '@/content/site';
 import * as projectsModule from '@/content/projects';
 import * as experienceModule from '@/content/experience';
+import * as moreModule from '@/content/more';
 import { projects } from '@/content/projects';
 
 function strings(v: unknown): string[] {
@@ -11,7 +12,7 @@ function strings(v: unknown): string[] {
   return [];
 }
 
-const all = [siteModule, projectsModule, experienceModule].flatMap(strings);
+const all = [siteModule, projectsModule, experienceModule, moreModule].flatMap(strings);
 const byId = (id: string) => projects.find((p) => p.id === id)!;
 const text = (id: string) => strings(byId(id)).join(' ');
 

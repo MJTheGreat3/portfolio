@@ -84,3 +84,99 @@
 @media (prefers-reduced-motion: reduce) {
   .slot { transition: none; }
 }
+
+/* ---- shared section layout ---- */
+.section {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 40px);
+  padding: clamp(56px, 9vw, 120px) clamp(24px, 6vw, 96px);
+  padding-right: calc(clamp(24px, 6vw, 96px) + 64px);
+  border-top: 1px solid color-mix(in srgb, var(--ash) 10%, transparent);
+}
+
+/* The mascot's reserved column: sticky, so he stays in view through long sections. */
+.mascotSlot { position: relative; }
+.mascotSlot > * { position: sticky; top: 96px; }
+
+.sectionBody { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.05;
+  color: var(--ash);
+  font-family: var(--font-neon);
+  font-weight: 700;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ash) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ash) 16%, transparent);
+  backdrop-filter: blur(12px);
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms;
+}
+.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
+
+.cardTitle { margin: 0; font-size: 20px; color: var(--ash); }
+.audience { margin: 0; font-size: 14px; color: var(--orange); }
+.blurb { margin: 0; font-size: 15px; line-height: 1.6; }
+.decision { margin: 0; font-size: 14px; line-height: 1.5; }
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--red);
+  margin-right: 6px;
+}
+
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ash) 22%, transparent);
+}
+
+.cardLinks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+.placeholder {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--ash) 40%, transparent);
+}
+
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; max-width: 860px; }
+.points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; font-size: 15px; }
+.skillGroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+.footer { margin: 48px 0 0; font-size: 13px; }
+
+@media (max-width: 700px) {
+  .section { grid-template-columns: 1fr; padding-right: clamp(24px, 6vw, 96px); padding-bottom: 96px; }
+  .mascotSlot > * { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:hover { transition: none; transform: none; }
+}

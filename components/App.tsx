@@ -1,16 +1,19 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { SectionId } from '@/lib/sections';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { LayoutGroup, MotionConfig, motion } from 'motion/react';
+import { outfitFor, type SectionId } from '@/lib/sections';
 import { createAudio, type Audio } from '@/lib/audio';
 import { hotspots } from '@/lib/hotspots';
 import { hasVisited, markVisited, reduce, type IntroEvent, type IntroPhase } from '@/lib/intro';
 import { planSwarm, type CursorPath, type Slot } from '@/lib/swarm';
-import { faceFor } from '@/lib/mascot/machine';
+import { faceFor, mascotReducer, type MascotState } from '@/lib/mascot/machine';
 import { Dock } from './Dock';
 import { Mascot } from './Mascot';
 import { SceneGate } from './scene/SceneGate';
 import { Swarm } from './intro/Swarm';
 import { Home, HOME_SLOTS } from './sections/Home';
+import { BeyondCode, Contact, Experience, Projects, Skills } from './sections/Sections';
+import { useActiveSection } from './useActiveSection';
 import intro from './intro/intro.module.css';
 
 // How long each timed intro phase lasts before the next tick (ms).
@@ -81,9 +84,33 @@ export function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: reduced.current ? 'auto' : 'smooth' });
   };
 
+  const seen = useActiveSection(phase === 'done');
+  const [mState, setMState] = useState<MascotState>('idle');
+  useEffect(() => {
+    if (phase !== 'done') return;
+    setActive(seen.section);
+    setMState((m) => mascotReducer(m, seen.sub === 'dance' ? 'enterDance' : 'scrollAnchor'));
+    if (seen.sub === 'dance') return;
+    const id = window.setTimeout(() => setMState((m) => mascotReducer(m, 'idleLong')), 700);
+    return () => window.clearTimeout(id);
+  }, [seen, phase]);
+
   const showScene = phase === 'idle' || phase === 'booting' || phase === 'face' || phase === 'expanding';
   const showPage = phase === 'expanding' || phase === 'building' || phase === 'done';
   const mascotSize = useMemo(() => (showPage ? 260 : 0), [showPage]);
+  const hop = (id: SectionId): ReactNode => {
+    if (phase !== 'done' || seen.section !== id || id === 'home') return null;
+    return (
+      <motion.div layoutId="mascot" data-mascot-dock transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
+        <Mascot outfit={outfitFor(id, seen.sub)} state={mState} face={faceFor[mState]} size={120} />
+      </motion.div>
+    );
+  };
+  const homeMascot = mascotSize && (phase !== 'done' || seen.section === 'home') ? (
+    <motion.div layoutId="mascot" data-mascot-dock={phase === 'done' ? '' : undefined}>
+      <Mascot outfit="casual" state={phase === 'building' ? 'look' : mState} face={faceFor[phase === 'building' ? 'nod' : mState]} size={mascotSize} />
+    </motion.div>
+  ) : null;
 
   return (
     <>
@@ -110,10 +137,16 @@ export function App() {
       )}
 
       <main data-page style={{ visibility: showPage ? 'visible' : 'hidden' }}>
-        <Home
-          revealed={phase === 'done' ? 'all' : revealed}
-          mascot={mascotSize ? <Mascot outfit="casual" state={phase === 'building' ? 'look' : 'idle'} face={faceFor[phase === 'building' ? 'look' : 'nod']} size={mascotSize} /> : null}
-        />
+        <MotionConfig reducedMotion="user">
+        <LayoutGroup>
+          <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} />
+          <Projects mascot={hop('projects')} />
+          <Experience mascot={hop('experience')} />
+          <Skills mascot={hop('skills')} />
+          <BeyondCode mascot={hop('beyond')} />
+          <Contact mascot={hop('contact')} />
+        </LayoutGroup>
+        </MotionConfig>
       </main>
 
       {phase === 'building' && paths.length > 0 && (
