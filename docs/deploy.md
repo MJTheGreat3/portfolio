@@ -32,4 +32,8 @@ The site is a standard Next.js app. Vercel's free Hobby tier is enough; no envir
 
 | Date | URL | Check | Result |
 |---|---|---|---|
-| | | | |
+| 2026-12-03 | https://portfolio-flax-one-36.vercel.app | Deployed with `vercel --prod`, project linked to the GitHub repo | Ready |
+| 2026-12-03 | same | `/`, `/cv.pdf`, `/scene-still.jpg` | all 200 |
+| 2026-12-03 | same | Headless Chromium, 1440x900 and iPhone 13: desk renders, Skip intro builds the page | no console errors |
+| 2026-12-03 | same | Lighthouse mobile (headless) | Performance 73, Accessibility 100, Best practices 96, SEO 100; LCP 1.8 s, TBT 1,600 ms, CLS 0 |
+| | | Real-GPU fps check, mute, second visit on a real phone | not done yet |
