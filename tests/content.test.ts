@@ -4,6 +4,7 @@ import * as projectsModule from '@/content/projects';
 import * as experienceModule from '@/content/experience';
 import * as moreModule from '@/content/more';
 import { projects } from '@/content/projects';
+import { FORBIDDEN } from './forbidden';
 
 function strings(v: unknown): string[] {
   if (typeof v === 'string') return [v];
@@ -16,8 +17,6 @@ const all = [siteModule, projectsModule, experienceModule, moreModule].flatMap(s
 const byId = (id: string) => projects.find((p) => p.id === id)!;
 const text = (id: string) => strings(byId(id)).join(' ');
 
-// Numbers from the resume that must never reach the site (spec section 9).
-const FORBIDDEN = ['50+', '30%', '10+', '8+', '100+', '10%', '82.5', '9-rule', '15-member', '20+', '3,000'];
 
 describe('copy rules', () => {
   test.each(FORBIDDEN)('contains none of the forbidden resume numbers: %s', (n) => {

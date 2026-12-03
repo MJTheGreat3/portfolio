@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { hasRealSheet } from '@/lib/mascot/sprites';
 import type { Outfit } from '@/lib/sections';
+import { FORBIDDEN } from './forbidden';
 
 const root = join(__dirname, '..');
 
@@ -41,5 +42,15 @@ describe('photo privacy', () => {
 describe('mascot art', () => {
   test.each<Outfit>(['casual', 'hoodie', 'basketball', 'professional', 'holiday'])('%s has a real sheet', (o) => {
     expect(hasRealSheet(o)).toBe(true);
+  });
+});
+
+describe('site CV', () => {
+  const tex = readFileSync(join(root, 'cv/resume.tex'), 'utf8').replace(/\\%/g, '%');
+  test('has no phone number', () => {
+    expect(tex).not.toMatch(/faPhone|\+91/);
+  });
+  test.each(FORBIDDEN)('has none of the resume numbers: %s', (n) => {
+    expect(tex).not.toContain(n);
   });
 });
