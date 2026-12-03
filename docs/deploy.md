@@ -36,4 +36,6 @@ The site is a standard Next.js app. Vercel's free Hobby tier is enough; no envir
 | 2026-12-03 | same | `/`, `/cv.pdf`, `/scene-still.jpg` | all 200 |
 | 2026-12-03 | same | Headless Chromium, 1440x900 and iPhone 13: desk renders, Skip intro builds the page | no console errors |
 | 2026-12-03 | same | Lighthouse mobile (headless) | Performance 73, Accessibility 100, Best practices 96, SEO 100; LCP 1.8 s, TBT 1,600 ms, CLS 0 |
+| 2026-12-03 | same | Lighthouse mobile, 3 reruns (the 73 above was a noisy first run; local build also 98) | Performance 98, 99, 99; TBT 20-30 ms; LCP 2.1-2.3 s |
+| 2026-12-03 | same | Site CV trimmed: no phone number or resume figures (checked with pdftotext) | done |
 | | | Real-GPU fps check, mute, second visit on a real phone | not done yet |
