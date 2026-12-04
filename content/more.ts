@@ -8,7 +8,7 @@ export const skills: { group: string; items: string[] }[] = [
 ];
 
 // No numbers from the resume (spec section 9). Reading list: classics and Harari, per Matt.
-export const beyond: { id: string; sub?: Sub; title: string; text: string; placeholder?: boolean }[] = [
+export const beyond: { id: string; sub?: Sub; title: string; text: string }[] = [
   { id: 'dance', sub: 'dance', title: 'Dance', text: "Core member and treasurer of Impulse, the IIIT Bangalore dance club. I help lead the crew, plan our events and look after the club's finances." },
   { id: 'sports', sub: 'sports', title: 'Basketball and football', text: 'My favourite NBA and football teams and players live in Kaizen, with fixtures and live scores.' },
   { id: 'gym', sub: 'gym', title: 'Gym', text: 'I log my workouts, routines and personal records in Kaizen.' },

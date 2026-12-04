@@ -17,6 +17,10 @@ html, body {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
+::selection { background: var(--red); color: var(--black); }
+html { scrollbar-color: color-mix(in srgb, var(--ash) 30%, transparent) var(--black); caret-color: var(--orange); }
+a { text-underline-offset: 0.2em; }
+
 :focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 3px;

@@ -59,7 +59,6 @@
   line-height: 1.45;
   background: color-mix(in srgb, var(--ash) 7%, transparent);
   border: 1px solid color-mix(in srgb, var(--ash) 18%, transparent);
-  backdrop-filter: blur(10px);
 }
 .proof li::before { content: '› '; color: var(--orange); font-family: var(--font-mono); }
 
@@ -101,19 +100,12 @@
 
 .sectionBody { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.kicker {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--red);
-}
-
 .sectionTitle {
-  margin: 0 0 16px;
-  font-size: clamp(30px, 4vw, 52px);
-  line-height: 1.05;
+  margin: 0 0 clamp(20px, 3vw, 36px);
+  font-size: clamp(32px, 4.4vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--ash);
   font-family: var(--font-neon);
   font-weight: 700;
@@ -133,7 +125,6 @@
   border-radius: 18px;
   background: color-mix(in srgb, var(--ash) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--ash) 16%, transparent);
-  backdrop-filter: blur(12px);
   transition: transform 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms;
 }
 .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
@@ -162,19 +153,43 @@
 
 .cardLinks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
 .placeholder {
-  font-size: 13px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px dashed color-mix(in srgb, var(--ash) 40%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 11px 4px;
+  color: color-mix(in srgb, var(--ash) 80%, transparent);
+}
+.placeholder::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
 }
 
-.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; max-width: 860px; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+
+/* Ruled rows for the text-led sections; cards are kept for projects, which are things you can open. */
+.rows { max-width: 1040px; border-top: 1px solid color-mix(in srgb, var(--ash) 14%, transparent); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  gap: 8px clamp(20px, 4vw, 56px);
+  align-items: baseline;
+  padding: 22px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ash) 14%, transparent);
+}
+.row .blurb { max-width: 68ch; }
+.rowBody { display: flex; flex-direction: column; gap: 10px; }
+.meta { margin: 6px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ash) 75%, transparent); }
 .points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; font-size: 15px; }
-.skillGroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
-.footer { margin: 48px 0 0; font-size: 13px; }
+.footer { margin: 64px 0 0; font-size: 13px; color: color-mix(in srgb, var(--ash) 75%, transparent); }
 
 @media (max-width: 700px) {
   .section { grid-template-columns: 1fr; padding-bottom: 96px; }
+  .row { grid-template-columns: 1fr; }
   .mascotSlot > * { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -184,4 +199,6 @@
 /* The dock moves to the bottom at 600px; only then can the right-hand space go. */
 @media (max-width: 600px) {
   .home, .section { padding-right: clamp(24px, 6vw, 96px); }
+  /* Clear the bottom dock so the last lines are never hidden behind it. */
+  .section:last-of-type { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
 }

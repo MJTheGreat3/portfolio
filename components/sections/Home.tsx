@@ -16,7 +16,7 @@ export function Home({ revealed, mascot }: Props) {
       <div className={styles.homeText}>
         <div {...slot('title')}>
           <h1 className={styles.srOnly}>{site.name}, {site.formalName}</h1>
-          <NeonTitle text={site.name} size={120} />
+          <NeonTitle text={site.name} size={150} />
         </div>
         <p {...slot('tagline')} data-content>
           <span className={styles.tagline}>{site.tagline}</span>

@@ -9,12 +9,11 @@ import styles from './sections.module.css';
 type Slot = { mascot: ReactNode };
 
 // Each section reserves its own column for the mascot, so he hops between slots and never sits on top of text.
-function Section({ id, title, kicker, mascot, children }: { id: string; title: string; kicker: string } & Slot & { children: ReactNode }) {
+function Section({ id, title, mascot, children }: { id: string; title: string } & Slot & { children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={styles.section}>
       <div className={styles.mascotSlot}>{mascot}</div>
       <div className={styles.sectionBody}>
-        <p className={styles.kicker} data-content>{kicker}</p>
         <h2 id={`${id}-title`} className={styles.sectionTitle} data-content>{title}</h2>
         {children}
       </div>
@@ -24,7 +23,7 @@ function Section({ id, title, kicker, mascot, children }: { id: string; title: s
 
 export function Projects({ mascot }: Slot) {
   return (
-    <Section id="projects" title="Things I have built" kicker="Projects" mascot={mascot}>
+    <Section id="projects" title="Things I have built" mascot={mascot}>
       <div className={styles.cards}>
         {projects.map((p) => <ProjectCard key={p.id} project={p} />)}
       </div>
@@ -34,15 +33,20 @@ export function Projects({ mascot }: Slot) {
 
 export function Experience({ mascot }: Slot) {
   return (
-    <Section id="experience" title="Where I have worked" kicker="Experience" mascot={mascot}>
-      <ol className={styles.timeline}>
+    <Section id="experience" title="Where I have worked" mascot={mascot}>
+      <ol className={`${styles.rows} ${styles.timeline}`}>
         {experience.map((e) => (
-          <li key={e.org} className={styles.card}>
-            <h3 className={styles.cardTitle}>{e.org}</h3>
-            <p className={styles.audience} data-content>{e.role} · {e.place} · {e.period}</p>
-            <ul className={styles.points}>
-              {e.points.map((pt) => <li key={pt} data-content>{pt}</li>)}
-            </ul>
+          <li key={e.org} className={styles.row}>
+            <div>
+              <h3 className={styles.cardTitle}>{e.org}</h3>
+              <p className={styles.meta} data-content>{e.period}</p>
+            </div>
+            <div className={styles.rowBody}>
+              <p className={styles.audience} data-content>{e.role} · {e.place}</p>
+              <ul className={styles.points}>
+                {e.points.map((pt) => <li key={pt} data-content>{pt}</li>)}
+              </ul>
+            </div>
           </li>
         ))}
       </ol>
@@ -52,10 +56,10 @@ export function Experience({ mascot }: Slot) {
 
 export function Skills({ mascot }: Slot) {
   return (
-    <Section id="skills" title="What I build with" kicker="Skills" mascot={mascot}>
-      <div className={styles.skillGroups}>
+    <Section id="skills" title="What I build with" mascot={mascot}>
+      <div className={styles.rows}>
         {skills.map((g) => (
-          <div key={g.group} className={styles.card}>
+          <div key={g.group} className={styles.row}>
             <h3 className={styles.cardTitle}>{g.group}</h3>
             <ul className={styles.chips}>{g.items.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
@@ -67,13 +71,12 @@ export function Skills({ mascot }: Slot) {
 
 export function BeyondCode({ mascot }: Slot) {
   return (
-    <Section id="beyond" title="Beyond code" kicker="Off the keyboard" mascot={mascot}>
-      <div className={styles.cards}>
+    <Section id="beyond" title="Beyond code" mascot={mascot}>
+      <div className={styles.rows}>
         {beyond.map((b) => (
-          <article key={b.id} id={`beyond-${b.id}`} data-sub={b.sub} className={styles.card}>
+          <article key={b.id} id={`beyond-${b.id}`} data-sub={b.sub} className={styles.row}>
             <h3 className={styles.cardTitle}>{b.title}</h3>
             <p className={styles.blurb} data-content>{b.text}</p>
-            {b.placeholder && <span className={styles.placeholder}>Placeholder: reading list coming soon</span>}
           </article>
         ))}
       </div>
@@ -83,7 +86,7 @@ export function BeyondCode({ mascot }: Slot) {
 
 export function Contact({ mascot }: Slot) {
   return (
-    <Section id="contact" title="Let's build something" kicker="Contact" mascot={mascot}>
+    <Section id="contact" title="Let's build something" mascot={mascot}>
       <p className={styles.best} data-content>
         I am looking for software engineering and product roles. The fastest way to reach me is email.
       </p>

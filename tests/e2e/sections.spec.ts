@@ -61,11 +61,11 @@ test('every desk hotspot jumps to its section', async ({ page }) => {
   await expect(page.locator('#beyond')).toBeInViewport({ ratio: 0.2 });
 });
 
-test('placeholder proof is labelled as a placeholder', async ({ page }) => {
+test('placeholder proof says it is coming soon', async ({ page }) => {
   await visited(page);
   await page.goto('/');
   const card = page.locator('[data-project="traffic"]');
-  await expect(card.getByText('Placeholder', { exact: false })).toBeVisible();
+  await expect(card.getByText('coming soon', { exact: false })).toBeVisible();
 });
 
 test('download proofs link to the real releases', async ({ page }) => {
