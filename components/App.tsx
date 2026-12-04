@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { outfitFor, type SectionId } from '@/lib/sections';
 import { createAudio, type Audio } from '@/lib/audio';
@@ -10,11 +11,13 @@ import { faceFor, mascotReducer, type MascotState } from '@/lib/mascot/machine';
 import { Dock } from './Dock';
 import { Mascot } from './Mascot';
 import { SceneGate } from './scene/SceneGate';
-import { Swarm } from './intro/Swarm';
 import { Home, HOME_SLOTS } from './sections/Home';
 import { BeyondCode, Contact, Experience, Projects, Skills } from './sections/Sections';
 import { useActiveSection } from './useActiveSection';
 import intro from './intro/intro.module.css';
+
+// The swarm (and anime.js) only runs on a first desktop visit, so it loads on demand.
+const Swarm = dynamic(() => import('./intro/Swarm').then((m) => m.Swarm), { ssr: false });
 
 // How long each timed intro phase lasts before the next tick (ms).
 const HOLD: Partial<Record<IntroPhase, number>> = { booting: 1500, face: 1400, expanding: 1800 };
@@ -76,7 +79,10 @@ export function App() {
     audio.current?.play('crtOn');
     // Reduced motion and the still tier (phones, slow devices) get a short fade instead of the full intro (spec 3.7).
     if (reduced.current || tier.current === 'still') send('skip');
-    else send('click');
+    else {
+      void import('./intro/Swarm'); // warm the chunk during the boot screen
+      send('click');
+    }
   };
 
   const skip = () => send('skip');

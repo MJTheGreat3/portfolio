@@ -1,5 +1,6 @@
 import type { Project } from '@/content/projects';
 import styles from './sections/sections.module.css';
+import { ThinkingOrb } from './ThinkingOrb';
 
 export function ProjectCard({ project: p }: { project: Project }) {
   return (
@@ -15,7 +16,7 @@ export function ProjectCard({ project: p }: { project: Project }) {
       </ul>
       <div className={styles.cardLinks}>
         {p.proof.kind === 'placeholder' ? (
-          <span className={styles.placeholder}>{p.proof.label}</span>
+          <span className={styles.placeholder}><ThinkingOrb size={18} label="In progress" />{p.proof.label}</span>
         ) : (
           <a className={styles.primary} href={p.proof.url} target="_blank" rel="noreferrer">{p.proof.label}</a>
         )}

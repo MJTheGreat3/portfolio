@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Inter, Instrument_Serif, JetBrains_Mono, Rubik } from 'next/font/google';
 import './globals.css';
@@ -8,6 +8,8 @@ const rubik = Rubik({ subsets: ['latin'], weight: ['700'], variable: '--font-rub
 const serif = Instrument_Serif({ subsets: ['latin'], weight: ['400'], style: ['italic'], variable: '--font-instrument' });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
+
+export const viewport: Viewport = { themeColor: '#06070E' };
 
 export const metadata: Metadata = {
   title: 'Matt · Mathew Joseph',
