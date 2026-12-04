@@ -67,7 +67,8 @@
 
 @media (max-width: 600px) {
   .dock { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); }
-  .panel { padding: 4px; background: color-mix(in srgb, var(--black) 82%, transparent); }
+  /* Over text and buttons the glass needs a darker tint to keep the icons readable. */
+  .panel, .panel[data-refract] { padding: 4px; background: color-mix(in srgb, var(--black) 62%, transparent); }
   .list { flex-direction: row; gap: 2px; }
   .button { width: 38px; height: 38px; }
   .button:hover, .button:focus-visible { transform: none; }
