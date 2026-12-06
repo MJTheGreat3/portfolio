@@ -26,7 +26,7 @@
   font: inherit;
   font-size: 13px;
   color: var(--ash);
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
   background: color-mix(in srgb, var(--black) 60%, transparent);

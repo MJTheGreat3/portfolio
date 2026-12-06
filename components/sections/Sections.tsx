@@ -42,7 +42,7 @@ export function Experience({ mascot }: Slot) {
               <p className={styles.meta} data-content>{e.period}</p>
             </div>
             <div className={styles.rowBody}>
-              <p className={styles.audience} data-content>{e.role} · {e.place}</p>
+              <p className={styles.audience} data-content>{e.role}, {e.place}</p>
               <ul className={styles.points}>
                 {e.points.map((pt) => <li key={pt} data-content>{pt}</li>)}
               </ul>
@@ -96,7 +96,7 @@ export function Contact({ mascot }: Slot) {
         <a className={styles.secondary} href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
         <a className={styles.secondary} href={site.github} target="_blank" rel="noreferrer">GitHub</a>
       </div>
-      <p className={styles.footer} data-content>{site.formalName} · {site.school}</p>
+      <p className={styles.footer} data-content>{site.formalName}, {site.school}</p>
     </Section>
   );
 }

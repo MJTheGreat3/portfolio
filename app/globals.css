@@ -12,6 +12,7 @@
 
 html, body {
   margin: 0;
+  overflow-x: clip;
   background: var(--black);
   color: var(--ash);
   font-family: ui-sans-serif, system-ui, sans-serif;
