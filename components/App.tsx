@@ -119,7 +119,11 @@ export function App() {
     if (t === 'still') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
   }, []);
 
+  // While a dock click scrolls the page, the sections it passes must not move the selection: the bead
+  // would race to the target, get pulled back to each section on the way, then go again.
+  const heading = useRef<{ id: SectionId; until: number } | null>(null);
   const goTo = (id: SectionId) => {
+    heading.current = { id, until: performance.now() + 1500 }; // a timeout too, in case the scroll is interrupted
     setActive(id);
     document.getElementById(id)?.scrollIntoView({ behavior: reduced.current ? 'auto' : 'smooth' });
   };
@@ -128,7 +132,9 @@ export function App() {
   const [mState, setMState] = useState<MascotState>('idle');
   useEffect(() => {
     if (phase !== 'done') return;
-    setActive(seen.section);
+    const h = heading.current;
+    if (h && (seen.section === h.id || performance.now() > h.until)) heading.current = null;
+    if (!heading.current) setActive(seen.section);
     setMState((m) => mascotReducer(m, seen.sub === 'dance' ? 'enterDance' : 'scrollAnchor'));
     if (seen.sub === 'dance') return;
     const id = window.setTimeout(() => setMState((m) => mascotReducer(m, 'idleLong')), 700);

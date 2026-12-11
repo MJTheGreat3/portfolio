@@ -42,3 +42,23 @@ test('sound button toggles aria-pressed', async ({ page }) => {
   await btn.click();
   await expect(btn).not.toHaveAttribute('aria-pressed', before!);
 });
+
+test('clicking a far section moves the selection once, without bouncing through the sections on the way', async ({ page }) => {
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  const seen = page.evaluate(
+    () =>
+      new Promise<string[]>((done) => {
+        const names: string[] = [];
+        const t0 = performance.now();
+        const tick = () => {
+          const name = document.querySelector('nav [aria-current="true"]')?.getAttribute('aria-label') ?? '';
+          if (names[names.length - 1] !== name) names.push(name);
+          if (performance.now() - t0 < 2500) requestAnimationFrame(tick);
+          else done(names);
+        };
+        tick();
+      }),
+  );
+  await dock.getByRole('button', { name: 'Contact' }).click();
+  expect(await seen).toEqual(['Home', 'Contact']);
+});
