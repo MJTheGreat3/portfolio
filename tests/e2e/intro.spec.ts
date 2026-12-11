@@ -23,12 +23,11 @@ test('Skip reaches the built page within 500 ms', async ({ page }) => {
   await expect(page.locator('[data-swarm]')).toHaveCount(0);
 });
 
-test('the full sequence builds the page and remembers the visit', async ({ page }) => {
+test('the full sequence builds the page', async ({ page }) => {
   await page.goto('/?scene=3d');
   await start(page).click();
   await expect(page.locator('[data-swarm]')).toHaveCount(1, { timeout: 20000 });
   await expect(built(page)).toBeVisible({ timeout: 15000 });
-  expect(await page.evaluate(() => localStorage.getItem('matt.visited'))).toBe('1');
 });
 
 test('double click does not start two swarms', async ({ page }) => {
@@ -38,11 +37,13 @@ test('double click does not start two swarms', async ({ page }) => {
   await expect(page.locator('[data-phase="booting"]')).toHaveCount(0);
 });
 
-test('a second visit lands on the built page', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
-  await page.goto('/');
+test('a reload goes back to the desk after a full visit', async ({ page }) => {
+  await page.goto('/?scene=still');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await expect(built(page)).toBeVisible();
-  await expect(page.locator('[data-scene]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-scene]')).toBeVisible();
+  await expect(built(page)).toHaveCount(0);
 });
 
 test('a hidden tab during the swarm still completes on return', async ({ page }) => {
@@ -72,8 +73,33 @@ test('reduced motion skips the swarm', async ({ browser }) => {
 });
 
 test('replay intro from the dock goes back to the desk', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/?scene=still');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Replay intro' }).click();
   await expect(page.locator('[data-scene]')).toBeVisible();
+});
+
+const diveAt = (page: Page) => page.locator('[data-scene="3d"]').evaluate((el) => Number((el as HTMLElement).style.getPropertyValue('--dive') || 0));
+const scroll = async (page: Page, dy: number, times: number) => {
+  for (let i = 0; i < times; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(16); }
+};
+
+test('scrolling dives through the CRT into the page', async ({ page }) => {
+  await page.goto('/?scene=3d');
+  await page.locator('[data-scene="3d"]').waitFor();
+  await page.mouse.move(640, 360);
+  await scroll(page, 120, 24);
+  await expect(page.locator('[data-swarm]')).toHaveCount(1, { timeout: 20000 });
+  await expect(built(page)).toBeVisible({ timeout: 15000 });
+});
+
+test('scrolling back up reverses the dive', async ({ page }) => {
+  await page.goto('/?scene=3d');
+  await page.locator('[data-scene="3d"]').waitFor();
+  await page.mouse.move(640, 360);
+  await scroll(page, 120, 8);
+  await expect.poll(() => diveAt(page)).toBeGreaterThan(0.3);
+  await scroll(page, -120, 8);
+  await expect.poll(() => diveAt(page)).toBeLessThan(0.05);
+  await expect(built(page)).toHaveCount(0);
 });

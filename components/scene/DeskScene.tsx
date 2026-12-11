@@ -1,20 +1,24 @@
 'use client';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IntroPhase } from '@/lib/intro';
 import { hotspots } from '@/lib/hotspots';
-import { CAMERA, CRT_SCREEN, DESK, LAMP_LIGHT, sceneColours } from '@/lib/scene';
+import { CAMERA, DESK, LAMP_LIGHT, sceneColours } from '@/lib/scene';
+import { DIVE_PX, clamp01, divePose, wheelPixels } from '@/lib/dive';
 import { palette } from '@/lib/tokens';
 import { Crt } from './Crt';
 import { useRainyWindow } from './Rain';
 import { Hotspots } from './Hotspots';
+import { DivePass } from './DivePass';
+import { Motes } from './Motes';
 import styles from './scene.module.css';
 
 type Props = {
   phase: IntroPhase;
-  pushIn: boolean;
-  onPushDone(): void;
+  autoDive: boolean;
+  onScrub(): void;
+  onDived(): void;
   onHotspot(id: string): void;
   onCrtClick(): void;
 };
@@ -123,35 +127,74 @@ function Props() {
   );
 }
 
-function CameraRig({ pushIn, onPushDone }: { pushIn: boolean; onPushDone(): void }) {
+type Dive = { target: number; p: number; done: boolean };
+
+// Eases the dive toward its scroll target (or plays it, after a click) and moves the camera along the path.
+function CameraRig({ dive, autoDive, onDived, ui }: { dive: RefObject<Dive>; autoDive: boolean; onDived(): void; ui: RefObject<HTMLDivElement | null> }) {
   const { camera, pointer } = useThree();
-  const look = useMemo(() => new THREE.Vector3(0, 0.55, 0), []);
-  const goal = useMemo(() => new THREE.Vector3(), []);
-  const done = useRef(false);
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const sway = useMemo(() => new THREE.Vector2(), []);
   useFrame(({ clock }, dt) => {
+    const d = dive.current;
+    if (autoDive) d.target = Math.min(1, d.target + dt * 0.5);
+    d.p += (d.target - d.p) * Math.min(1, dt * 6);
+    if (d.target === 1 && d.p > 0.995) d.p = 1;
     const t = clock.elapsedTime;
-    if (pushIn) {
-      goal.set(CRT_SCREEN[0], CRT_SCREEN[1] + 0.02, CRT_SCREEN[2] + 0.42);
-      look.lerp(new THREE.Vector3(...CRT_SCREEN), Math.min(1, dt * 3));
-      camera.position.lerp(goal, Math.min(1, dt * 2.6));
-      if (!done.current && camera.position.distanceTo(goal) < 0.04) {
-        done.current = true;
-        onPushDone();
-      }
-    } else {
-      done.current = false;
-      goal.set(CAMERA.start[0] + pointer.x * 0.18 + Math.sin(t * 0.2) * 0.04, CAMERA.start[1] + pointer.y * 0.08, CAMERA.start[2]);
-      camera.position.lerp(goal, Math.min(1, dt * 1.5));
-      look.lerp(new THREE.Vector3(0, 0.55, 0), Math.min(1, dt * 2));
+    const { pos, look: at, settle } = divePose(d.p);
+    sway.lerp({ x: pointer.x * 0.18 + Math.sin(t * 0.2) * 0.04, y: pointer.y * 0.08 } as THREE.Vector2, Math.min(1, dt * 1.5));
+    camera.position.set(pos[0] + sway.x * (1 - settle), pos[1] + sway.y * (1 - settle), pos[2]);
+    camera.lookAt(look.set(...at));
+    ui.current?.style.setProperty('--dive', d.p.toFixed(3));
+    if (d.p === 1 && !d.done) {
+      d.done = true;
+      onDived();
     }
-    camera.lookAt(look);
   });
   return null;
 }
 
-export function DeskScene({ phase, pushIn, onPushDone, onHotspot, onCrtClick }: Props) {
+export function DeskScene({ phase, autoDive, onScrub, onDived, onHotspot, onCrtClick }: Props) {
+  const dive = useRef<Dive>({ target: 0, p: 0, done: false });
+  const ui = useRef<HTMLDivElement>(null);
+  const cb = useRef({ onScrub, autoDive });
+  cb.current = { onScrub, autoDive };
+
+  // Scroll, swipe and arrow keys scrub the dive; the page under the scene must not scroll meanwhile.
+  useEffect(() => {
+    const nudge = (px: number) => {
+      if (cb.current.autoDive || dive.current.done) return;
+      cb.current.onScrub();
+      dive.current.target = clamp01(dive.current.target + px / DIVE_PX);
+    };
+    let touchY = 0;
+    const wheel = (e: WheelEvent) => { e.preventDefault(); nudge(wheelPixels(e.deltaY, e.deltaMode)); };
+    const touchStart = (e: TouchEvent) => { touchY = e.touches[0].clientY; };
+    const touchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const y = e.touches[0].clientY;
+      nudge((touchY - y) * 2.5);
+      touchY = y;
+    };
+    const key = (e: KeyboardEvent) => {
+      const step = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      nudge(step * 200);
+    };
+    addEventListener('wheel', wheel, { passive: false });
+    addEventListener('touchstart', touchStart, { passive: true });
+    addEventListener('touchmove', touchMove, { passive: false });
+    addEventListener('keydown', key);
+    return () => {
+      removeEventListener('wheel', wheel);
+      removeEventListener('touchstart', touchStart);
+      removeEventListener('touchmove', touchMove);
+      removeEventListener('keydown', key);
+    };
+  }, []);
+
   return (
-    <div className={styles.scene} data-scene="3d">
+    <div ref={ui} className={styles.scene} data-scene="3d">
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -181,9 +224,12 @@ export function DeskScene({ phase, pushIn, onPushDone, onHotspot, onCrtClick }: 
         <Props />
         <Crt phase={phase} onClick={onCrtClick} />
         <Hotspots onHotspot={onHotspot} />
-        <CameraRig pushIn={pushIn} onPushDone={onPushDone} />
+        <Motes />
+        <CameraRig dive={dive} autoDive={autoDive} onDived={onDived} ui={ui} />
+        <DivePass dive={dive} />
       </Canvas>
       <div className={styles.vignette} aria-hidden="true" />
+      <p className={styles.hint} aria-hidden="true">Scroll to dive through the glass</p>
       {/* keyboard and screen-reader access to everything clickable in the 3D scene */}
       <ul className={styles.srOnly} aria-label="Desk">
         <li><button type="button" onClick={onCrtClick}>Start: turn on the computer</button></li>

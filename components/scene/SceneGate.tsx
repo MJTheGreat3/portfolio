@@ -10,8 +10,9 @@ const DeskScene = dynamic(() => import('./DeskScene').then((m) => m.DeskScene), 
 
 type Props = {
   phase: IntroPhase;
-  pushIn: boolean;
-  onPushDone(): void;
+  autoDive: boolean;
+  onScrub(): void;
+  onDived(): void;
   onHotspot(id: string): void;
   onCrtClick(): void;
   onTier?(t: Tier): void;

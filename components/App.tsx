@@ -5,7 +5,7 @@ import { LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { outfitFor, type SectionId } from '@/lib/sections';
 import { createAudio, type Audio } from '@/lib/audio';
 import { hotspots } from '@/lib/hotspots';
-import { hasVisited, markVisited, reduce, type IntroEvent, type IntroPhase } from '@/lib/intro';
+import { reduce, type IntroEvent, type IntroPhase } from '@/lib/intro';
 import { planSwarm, type CursorPath, type Slot } from '@/lib/swarm';
 import { faceFor, mascotReducer, type MascotState } from '@/lib/mascot/machine';
 import { Dock } from './Dock';
@@ -20,7 +20,9 @@ import intro from './intro/intro.module.css';
 const Swarm = dynamic(() => import('./intro/Swarm').then((m) => m.Swarm), { ssr: false });
 
 // How long each timed intro phase lasts before the next tick (ms).
-const HOLD: Partial<Record<IntroPhase, number>> = { booting: 1500, face: 1400, expanding: 1800 };
+const HOLD: Partial<Record<IntroPhase, number>> = { booting: 1500, expanding: 600 };
+// After a click, how long the mascot face shows before the dive plays itself (ms).
+const FACE_HOLD = 1400;
 
 function measureSlots(): Slot[] {
   return HOME_SLOTS.flatMap((id) => {
@@ -40,6 +42,8 @@ export function App() {
   const reduced = useRef(false);
   const tier = useRef<'full' | 'still'>('full'); // until SceneGate reports; phones report 'still' almost at once
   const audio = useRef<Audio | null>(null);
+  const scrubbed = useRef(false); // the visitor is scrolling the dive, so it never plays itself
+  const [autoDive, setAutoDive] = useState(false);
 
   const send = useCallback((e: IntroEvent) => setPhase((p) => reduce(p, e)), []);
 
@@ -47,16 +51,21 @@ export function App() {
     audio.current = createAudio();
     setMuted(audio.current.muted());
     reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (hasVisited()) setPhase('done');
   }, []);
 
-  // Timed phases. A 3D push-in may finish 'expanding' early through onPushDone.
+  // Timed phases. 'face' waits for the CRT dive instead.
   useEffect(() => {
     const ms = HOLD[phase];
     if (!ms) return;
     const id = window.setTimeout(() => send('tick'), ms);
     return () => window.clearTimeout(id);
   }, [phase, send]);
+
+  useEffect(() => {
+    if (phase !== 'face' || scrubbed.current) return;
+    const id = window.setTimeout(() => setAutoDive(true), FACE_HOLD);
+    return () => window.clearTimeout(id);
+  }, [phase]);
 
   useEffect(() => {
     if (phase === 'building') {
@@ -68,7 +77,8 @@ export function App() {
     if (phase === 'done') {
       setPaths([]);
       audio.current?.stopAll();
-      markVisited();
+      scrubbed.current = false;
+      setAutoDive(false);
     }
     if (phase === 'booting') scrollTo({ top: 0 });
   }, [phase, send]);
@@ -85,8 +95,17 @@ export function App() {
     }
   };
 
+  const scrub = () => {
+    scrubbed.current = true;
+    start();
+  };
+
   const skip = () => send('skip');
-  const onTier = useCallback((t: 'full' | 'still') => { tier.current = t; }, []);
+  const onTier = useCallback((t: 'full' | 'still') => {
+    tier.current = t;
+    // Lost WebGL mid-intro: the still scene has no dive to finish it, so go straight to the page.
+    if (t === 'still') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
+  }, []);
 
   const goTo = (id: SectionId) => {
     setActive(id);
@@ -127,8 +146,9 @@ export function App() {
         <div className={intro.sceneLayer} data-intro data-phase={phase} data-fading={phase === 'expanding'}>
           <SceneGate
             phase={phase}
-            pushIn={phase === 'expanding'}
-            onPushDone={() => send('tick')}
+            autoDive={autoDive}
+            onScrub={scrub}
+            onDived={() => send('dive')}
             onHotspot={(id) => {
               const h = hotspots.find((x) => x.id === id);
               send('skip');
@@ -173,6 +193,7 @@ export function App() {
           active={active}
           onSelect={(id) => {
             goTo(id);
+            audio.current?.unlock(); // a scroll-only intro never unlocked audio: wheel is not a user gesture
             audio.current?.play('glassTap');
           }}
           muted={muted}

@@ -17,4 +17,4 @@ export const sceneColours = {
 } as const;
 
 export const CAMERA = { start: [0, 1.15, 4.4] as [number, number, number], fov: 34 };
-export const CRT_SCREEN = [0, 0.62, 0.36] as [number, number, number];
+export const CRT_SCREEN = [0, 0.64, 0.36] as [number, number, number];
