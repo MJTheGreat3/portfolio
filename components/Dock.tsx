@@ -236,8 +236,8 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
   }, [draw, bake]);
 
   const s = lens ?? { w: 0, h: 0 };
-  // Frosted first (enough blur that text behind the dock never reads through it), then bent at the rim.
-  const glassStyle = lens ? { backdropFilter: `url(#${id}) blur(14px) saturate(160%) brightness(1.06)` } : undefined;
+  // Lightly frosted (what is behind stays recognisable but never sharp enough to compete), then bent at the rim.
+  const glassStyle = lens ? { backdropFilter: `url(#${id}) blur(6px) saturate(140%)` } : undefined;
   const pathRef = (i: number) => (p: SVGPathElement | null) => { if (p) paths.current[i] = p; };
   const channel = (scale: number, row: string, name: string) => (
     <>
@@ -287,9 +287,9 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
           {/* Sheen and rim light follow the same outline; the layer's clip keeps only their inner half. */}
           <svg className={styles.light}>
             <defs>
-              <radialGradient id={`${id}h`} cx="0.75" cy="0" r="0.9"><stop offset="0" className={styles.sheenStop} /><stop offset="1" stopOpacity="0" className={styles.sheenStop} /></radialGradient>
+              <radialGradient id={`${id}h`} cx="0.75" cy="0" r="0.9"><stop offset="0" className={styles.sheenStop} /><stop offset="1" style={{ stopOpacity: 0 }} className={styles.sheenStop} /></radialGradient>
               <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" className={styles.rimBright} /><stop offset="1" className={styles.rimSoft} /></linearGradient>
-              <linearGradient id={`${id}b`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" className={styles.lowGlow} /><stop offset="0.5" stopOpacity="0" className={styles.lowGlow} /></linearGradient>
+              <linearGradient id={`${id}b`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" className={styles.lowGlow} /><stop offset="0.5" style={{ stopOpacity: 0 }} className={styles.lowGlow} /></linearGradient>
             </defs>
             <path ref={pathRef(3)} fill={`url(#${id}h)`} />
             {/* a soft glow rising from the lower half, like light gathering in the bottom of the glass */}
