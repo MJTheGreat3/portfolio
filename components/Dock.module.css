@@ -4,11 +4,47 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
+  --hi: color-mix(in srgb, var(--ash) 45%, white);
 }
 
-.panel { padding: 8px; }
+/* The panel's box: the icons set its size; the glass body is drawn around it, reaching left for the label. */
+.frame { position: relative; padding: 8px; }
+
+.body { position: absolute; right: 0; top: 0; pointer-events: none; }
+.glass, .shadow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shadow { overflow: visible; }
+
+/* Liquid glass: frosted first; the dock adds real refraction where the browser can run it. */
+.glass {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--ash) 6%, transparent);
+  backdrop-filter: blur(16px) saturate(170%) brightness(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.08);
+}
+.glass[data-refract] { background: color-mix(in srgb, var(--ash) 3%, transparent); }
+
+.light { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sheenStop { stop-color: var(--hi); stop-opacity: 0.16; }
+.rimBright { stop-color: var(--hi); stop-opacity: 0.6; }
+.rimSoft { stop-color: var(--hi); stop-opacity: 0.18; }
+.glow { fill: none; stroke: var(--hi); stroke-opacity: 0.07; stroke-width: 14; }
+.shadowFar { fill: var(--black); fill-opacity: 0.55; }
+.shadowNear { fill: var(--black); fill-opacity: 0.35; }
+
+.label {
+  position: absolute;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ash);
+  visibility: hidden;
+  opacity: 0;
+}
+.ruler { visibility: hidden !important; right: 0; top: 0; }
 
 .list {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -17,7 +53,7 @@
   gap: 8px;
 }
 
-.item { position: relative; display: flex; align-items: center; }
+.item { display: flex; align-items: center; }
 
 .button {
   width: 44px;
@@ -25,54 +61,30 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: transparent;
   color: var(--ash);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(.2,.8,.2,1), color 180ms, background 180ms;
 }
 
-.button:hover, .button:focus-visible { transform: scale(1.18); color: var(--orange); }
-.button:active { transform: scale(0.94); }
+.button:hover, .button:focus-visible { color: var(--orange); }
+.button:focus-visible { outline: 1.5px solid color-mix(in srgb, var(--orange) 70%, transparent); outline-offset: -3px; }
+.button:active { transform: scale(0.92); }
 .button[aria-current='true'] { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
-
-.label {
-  position: absolute;
-  right: calc(100% + 12px);
-  white-space: nowrap;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  color: var(--ash);
-  background: color-mix(in srgb, var(--black) 85%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ash) 22%, transparent);
-  visibility: hidden;
-  opacity: 0;
-  transform: translateX(6px);
-  transition: opacity 160ms, transform 160ms, visibility 160ms;
-  pointer-events: none;
-}
-
-.item:hover .label, .button:focus-visible + .label {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
 
 .rule { height: 1px; margin: 4px 8px; background: color-mix(in srgb, var(--ash) 20%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .button, .label { transition: none; }
-  .button:hover, .button:focus-visible { transform: none; }
+  .button { transition: none; }
 }
 
 @media (max-width: 600px) {
   .dock { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); }
+  .frame { padding: 4px; }
   /* Over text and buttons the glass needs a darker tint to keep the icons readable. */
-  .panel, .panel[data-refract] { padding: 4px; background: color-mix(in srgb, var(--black) 62%, transparent); }
+  .glass, .glass[data-refract] { background: color-mix(in srgb, var(--black) 62%, transparent); }
   .list { flex-direction: row; gap: 2px; }
   .button { width: 38px; height: 38px; }
-  .button:hover, .button:focus-visible { transform: none; }
   .rule { width: 1px; height: auto; margin: 8px 2px; }
-  .label { right: auto; bottom: calc(100% + 10px); }
 }

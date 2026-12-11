@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${rubik.variable} ${serif.variable} ${inter.variable} ${mono.variable}`}>
+    // inline background: the very first paint is the dark room, before any stylesheet arrives
+    <html lang="en" className={`${rubik.variable} ${serif.variable} ${inter.variable} ${mono.variable}`} style={{ background: '#06070E', colorScheme: 'dark' }}>
       <head>
         {/* Without JavaScript there is no intro: show the page content directly. */}
         <noscript>

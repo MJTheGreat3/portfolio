@@ -85,12 +85,15 @@
   position: absolute;
   mix-blend-mode: screen;
   mask: url('/desk/clock-shade.png') center / 100% 100% no-repeat;
-  animation: blink 1s steps(1) infinite;
+  /* dark first; the clock starts blinking once the bulb has begun to warm. Opacity, not visibility, so the
+     blink keeps running on the compositor while the main thread is busy starting the 3D scene. */
+  animation: blink 1s steps(1) 0.7s infinite backwards;
   transition: opacity 250ms ease;
 }
 .loader[data-state='reveal'] .loaderClock { animation: none; }
-@keyframes blink { 50% { visibility: hidden; } }
+@keyframes blink { 0% { opacity: 0; } 50% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .bulb, .loaderClock { animation: none; opacity: 0.85; }
+  .bulb { animation: none; opacity: 0.85; }
+  .loaderClock { animation: none; opacity: 1; }
 }
