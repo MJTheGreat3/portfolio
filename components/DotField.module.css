@@ -1,0 +1,9 @@
+/* Behind everything on the page, fixed to the viewport so the field holds still while content scrolls over it. */
+.field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}

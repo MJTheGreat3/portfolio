@@ -14,6 +14,10 @@ html, body {
   margin: 0;
   overflow-x: clip;
   background: var(--black);
+}
+/* The body stays clear so the fixed dot field (z-index -1) shows between the page and the black canvas. */
+body {
+  background: transparent;
   color: var(--ash);
   font-family: ui-sans-serif, system-ui, sans-serif;
 }

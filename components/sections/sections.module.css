@@ -19,10 +19,6 @@
   gap: clamp(16px, 3vw, 48px);
   padding: clamp(24px, 6vw, 96px);
   padding-right: calc(clamp(24px, 6vw, 96px) + 64px);
-  background:
-    linear-gradient(color-mix(in srgb, var(--ash) 5%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, color-mix(in srgb, var(--ash) 5%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
-    var(--black);
 }
 
 .homeText { display: flex; flex-direction: column; gap: 20px; }
