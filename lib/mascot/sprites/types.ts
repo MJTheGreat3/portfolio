@@ -12,5 +12,5 @@ export type SpriteSheet = {
   fps: number;
 };
 
-export const STATES: MascotState[] = ['idle', 'look', 'nod', 'shrug', 'dance', 'hop'];
+export const STATES: MascotState[] = ['idle', 'look', 'nod', 'shrug', 'dance', 'hop', 'walk'];
 export const FACES: Face[] = ['neutral', 'happy', 'surprised', 'thinking'];

@@ -92,6 +92,8 @@ export function placeholderSheet(o: Outfit): SpriteSheet {
       'dance-3': body(o, P({ dy: 1, swayL: -1 })),
       'hop-0': body(o, P({ legsTuck: true, dy: -2 })),
       'hop-1': body(o, P({ dy: 1 })),
+      'walk-0': body(o, P({ swayL: 1, swayR: 1 })),
+      'walk-1': body(o, P({ dy: 1 })),
     },
     faces: { neutral: face('neutral'), happy: face('happy'), surprised: face('surprised'), thinking: face('thinking') },
   };

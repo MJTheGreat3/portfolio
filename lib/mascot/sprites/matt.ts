@@ -50,8 +50,9 @@ function paste(g: Grid, rows: string[], ox: number, oy: number) {
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') rect(g, ox + x, oy + y, 1, 1, ch); }));
 }
 
-type Pose = { dy: number; headDy: number; armsUp: number; legsTuck: boolean; swayL: number; swayR: number; lean: number };
-const P = (o: Partial<Pose> = {}): Pose => ({ dy: 0, headDy: 0, armsUp: 0, legsTuck: false, swayL: 0, swayR: 0, lean: 0, ...o });
+// stride: 1 lifts the left foot, -1 the right, mid-step
+type Pose = { dy: number; headDy: number; armsUp: number; legsTuck: boolean; swayL: number; swayR: number; lean: number; stride: number };
+const P = (o: Partial<Pose> = {}): Pose => ({ dy: 0, headDy: 0, armsUp: 0, legsTuck: false, swayL: 0, swayR: 0, lean: 0, stride: 0, ...o });
 
 type Look = {
   colours: Record<string, string>;
@@ -152,11 +153,13 @@ function frame(o: Outfit, p: Pose): string[] {
   if (o === 'professional') rect(g, 25 + p.swayR, ay + 10, 1, 1, 'W'); // steel glint
   // legs
   const legH = p.legsTuck ? 9 : 14;
-  rect(g, 10, y + 30, 5, legH, 'p');
-  rect(g, 17, y + 30, 5, legH, 'p');
-  if (L.bareLegs) { rect(g, 10, y + 37, 5, legH - 7, 's'); rect(g, 17, y + 37, 5, legH - 7, 's'); }
-  rect(g, 9, y + 30 + legH, 6, 2, 'f');
-  rect(g, 17, y + 30 + legH, 6, 2, 'f');
+  const lh = legH - (p.stride > 0 ? 2 : 0);
+  const rh = legH - (p.stride < 0 ? 2 : 0);
+  rect(g, 10, y + 30, 5, lh, 'p');
+  rect(g, 17, y + 30, 5, rh, 'p');
+  if (L.bareLegs) { rect(g, 10, y + 37, 5, lh - 7, 's'); rect(g, 17, y + 37, 5, rh - 7, 's'); }
+  rect(g, 9, y + 30 + lh, 6, 2, 'f');
+  rect(g, 17, y + 30 + rh, 6, 2, 'f');
   // head last so the beard sits over the collar
   paste(g, HAIR_TOP, HX + p.lean, hy - 1);
   paste(g, HEAD, HX + p.lean, hy);
@@ -181,6 +184,8 @@ const poses: Record<string, Pose> = {
   'dance-0': P({ armsUp: 1, swayL: -1 }), 'dance-1': P({ dy: 1, swayR: 1, lean: 1 }),
   'dance-2': P({ armsUp: 1, swayR: 1 }), 'dance-3': P({ dy: 1, swayL: -1, lean: -1 }),
   'hop-0': P({ legsTuck: true, dy: -3 }), 'hop-1': P({ dy: 1 }),
+  'walk-0': P({ stride: 1, swayL: 1, swayR: 1 }), 'walk-1': P({ dy: -1 }),
+  'walk-2': P({ stride: -1, swayL: -1, swayR: -1 }), 'walk-3': P({ dy: -1 }),
 };
 
 export function mattSheet(o: Outfit): SpriteSheet {

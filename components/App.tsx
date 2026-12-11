@@ -147,14 +147,10 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [seen, phase]);
 
-  // The home mascot taps the sign now and then, but only while home is on screen.
+  // The home mascot's walks along the sign set its pose, but only while home is on screen.
   const onHome = useRef(true);
   onHome.current = seen.section === 'home';
-  const tap = useCallback(() => {
-    if (!onHome.current) return;
-    setMState((m) => mascotReducer(m, 'hoverProject'));
-    window.setTimeout(() => setMState((m) => mascotReducer(m, 'idleLong')), 700);
-  }, []);
+  const pose = useCallback((s: MascotState) => { if (onHome.current) setMState(s); }, []);
   // The home mascot's eyes follow the pointer; a mutable point, so moving the mouse never re-renders the page.
   const pointer = useRef({ x: NaN, y: NaN });
   useEffect(() => {
@@ -209,7 +205,7 @@ export function App() {
         {showPage && <DotField />}
         <MotionConfig reducedMotion="user">
         <LayoutGroup>
-          <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} onTap={tap} />
+          <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} onPose={pose} />
           <Projects mascot={hop('projects')} />
           <Experience mascot={hop('experience')} />
           <Skills mascot={hop('skills')} />

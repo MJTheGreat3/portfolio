@@ -1,4 +1,4 @@
-export type MascotState = 'idle' | 'look' | 'nod' | 'shrug' | 'dance' | 'hop';
+export type MascotState = 'idle' | 'look' | 'nod' | 'shrug' | 'dance' | 'hop' | 'walk';
 export type Face = 'neutral' | 'happy' | 'surprised' | 'thinking';
 export type MascotEvent = 'hoverProject' | 'error' | 'enterDance' | 'scrollAnchor' | 'cursorMove' | 'idleLong' | 'reset';
 
@@ -15,5 +15,5 @@ export function mascotReducer(s: MascotState, e: MascotEvent): MascotState {
 }
 
 export const faceFor: Record<MascotState, Face> = {
-  idle: 'neutral', look: 'neutral', nod: 'happy', shrug: 'thinking', dance: 'happy', hop: 'surprised',
+  idle: 'neutral', look: 'neutral', nod: 'happy', shrug: 'thinking', dance: 'happy', hop: 'surprised', walk: 'neutral',
 };

@@ -48,7 +48,7 @@ export function Mascot({ outfit, state, face, size, lookAt }: Props) {
     };
     tick();
     if (reduce || frames.length < 2) return;
-    const id = window.setInterval(tick, 1000 / sheet.fps);
+    const id = window.setInterval(tick, 1000 / (sheet.fps * (state === 'walk' ? 1.5 : 1))); // a walk needs a quicker step
     return () => window.clearInterval(id);
   }, [sheet, state, face]);
 
