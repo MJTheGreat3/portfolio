@@ -8,10 +8,6 @@ const viewports = [
   { width: 390, height: 844 },
 ];
 
-async function visited(page: Page) {
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
-}
-
 function overlap(a: DOMRect, b: DOMRect) {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 }
@@ -20,8 +16,8 @@ for (const vp of viewports) {
   test(`mascot never covers text at ${vp.width}x${vp.height}`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
-    await visited(page);
     await page.goto('/');
+    await page.getByRole('button', { name: 'Skip intro' }).click();
     for (const id of ['home', 'projects', 'experience', 'skills', 'beyond', 'contact']) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
@@ -41,8 +37,8 @@ for (const vp of viewports) {
 }
 
 test('scrolling to Experience swaps to the professional outfit, the dance card to the hoodie', async ({ page }) => {
-  await visited(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.locator('#experience').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-mascot-dock] [data-mascot]')).toHaveAttribute('data-outfit', 'professional');
   await page.locator('#beyond-dance').scrollIntoViewIfNeeded();
@@ -62,15 +58,15 @@ test('every desk hotspot jumps to its section', async ({ page }) => {
 });
 
 test('placeholder proof says it is coming soon', async ({ page }) => {
-  await visited(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   const card = page.locator('[data-project="traffic"]');
   await expect(card.getByText('coming soon', { exact: false })).toBeVisible();
 });
 
 test('download proofs link to the real releases', async ({ page }) => {
-  await visited(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await expect(page.locator('[data-project="kaizen"] a', { hasText: 'Download' })).toHaveAttribute('href', /Kaizen\/releases/);
 });
 

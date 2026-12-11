@@ -7,14 +7,14 @@ test('/cv.pdf is served and the Contact download link points to it', async ({ pa
   const res = await request.get('/cv.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await expect(page.locator('#contact a', { hasText: 'Download CV' })).toHaveAttribute('href', '/cv.pdf');
 });
 
 test('axe finds no serious or critical violations on the built page', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.waitForTimeout(800);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`);
@@ -29,8 +29,8 @@ test('axe finds no serious or critical violations on the first screen', async ({
 });
 
 test('every image is either decorative or labelled', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   const unlabelled = await page.evaluate(() =>
     [...document.querySelectorAll('img, svg[role="img"], canvas')]
       .filter((el) => el.getAttribute('aria-hidden') !== 'true' && !el.getAttribute('alt') && !el.getAttribute('aria-label') && !el.closest('[aria-hidden="true"], button[aria-label]'))

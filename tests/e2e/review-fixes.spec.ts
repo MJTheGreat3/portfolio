@@ -17,8 +17,8 @@ for (const vp of [{ width: 650, height: 900 }, { width: 768, height: 1024 }, { w
   test(`dock never covers text at ${vp.width}x${vp.height}`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
-    await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
     await page.goto('/');
+    await page.getByRole('button', { name: 'Skip intro' }).click();
     for (const id of ['home', 'projects', 'experience', 'skills', 'beyond', 'contact']) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       const hits = await page.evaluate(() => {
@@ -37,8 +37,8 @@ for (const vp of [{ width: 650, height: 900 }, { width: 768, height: 1024 }, { w
 test('replay intro respects reduced motion', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Replay intro' }).click();
   await page.waitForTimeout(600);
   await expect(page.locator('[data-swarm]')).toHaveCount(0);

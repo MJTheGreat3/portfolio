@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  // Repeat visitor: land on the built page, past the intro.
-  await page.addInitScript(() => localStorage.setItem('matt.visited', '1'));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).press('Enter'); // keyboard, so later focus() counts as :focus-visible
 });
 
 test('hovering an icon reveals its label', async ({ page }) => {
