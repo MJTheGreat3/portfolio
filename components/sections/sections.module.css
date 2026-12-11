@@ -13,71 +13,75 @@
 
 .home {
   min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(160px, 0.8fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(16px, 3vw, 48px);
+  justify-content: center;
+  gap: clamp(20px, 4vh, 40px);
   padding: clamp(24px, 6vw, 96px);
-  padding-right: calc(clamp(24px, 6vw, 96px) + 64px);
+  padding-inline: calc(clamp(24px, 6vw, 96px) + 64px); /* room for the dock on both sides keeps the sign centred */
+  text-align: center;
 }
 
-.homeText { display: flex; flex-direction: column; gap: 20px; }
-.homeMascot { display: grid; place-items: center; min-height: 240px; }
-.homeSide { display: flex; flex-direction: column; gap: 24px; }
+/* The sign and the mascot share one floor; light from the tubes washes the wall behind and pools on the ledge below. */
+.sign {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(100%, 960px);
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  inset: -30% -8% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--orange) 9%, transparent), transparent);
+  pointer-events: none;
+}
+.sign::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -14px;
+  height: 28px;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--red) 22%, transparent), transparent);
+  pointer-events: none;
+}
+.signName { flex: 0 1 680px; min-width: 0; } /* the sign's natural width at 220px type */
+.homeMascot { flex: none; margin-left: clamp(-96px, -8vw, -40px); } /* leans in against the last letter */
 
+/* A second, thinner tube: dimmer than the name, and it stutters on a beat after it. */
 .tagline {
   font-family: var(--font-accent);
   font-style: italic;
-  font-size: clamp(24px, 2.6vw, 38px);
-  color: var(--ash);
+  font-size: clamp(22px, 2.4vw, 34px);
+  color: color-mix(in srgb, var(--orange) 30%, var(--ash));
+  text-shadow: 0 0 4px color-mix(in srgb, var(--orange) 45%, transparent), 0 0 18px color-mix(in srgb, var(--red) 28%, transparent);
 }
-
-.best {
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.55;
-  max-width: 34ch;
-  display: block;
+[data-on='true'] > .tagline { display: inline-block; animation: tubeOn 1.6s linear 0.5s backwards; }
+@keyframes tubeOn {
+  0% { opacity: 0.12; }
+  10% { opacity: 1; }
+  14% { opacity: 0.2; }
+  24% { opacity: 0.9; }
+  28% { opacity: 0.3; }
+  40%, 100% { opacity: 1; }
 }
-
-.proof {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.proof li {
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 15px;
-  line-height: 1.45;
-  background: color-mix(in srgb, var(--ash) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ash) 18%, transparent);
-}
-
-.cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.primary, .secondary {
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-  padding: 12px 20px;
-  border-radius: 10px;
-  transition: transform 120ms cubic-bezier(.2,.8,.2,1), background-color 160ms cubic-bezier(.2,.8,.2,1), border-color 160ms cubic-bezier(.2,.8,.2,1);
-}
-.primary { background: var(--red); color: var(--black); }
-.secondary { color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 60%, transparent); }
-.primary:hover { background: color-mix(in srgb, var(--red) 86%, var(--ash)); }
-.secondary:hover { background: color-mix(in srgb, var(--orange) 10%, transparent); border-color: var(--orange); }
-.primary:active, .secondary:active { transform: scale(0.98); }
 
 @media (max-width: 900px) {
-  .home { grid-template-columns: 1fr; padding-bottom: 96px; }
-  .homeMascot { order: -1; min-height: 180px; }
+  .home { padding-inline: 24px; padding-bottom: 96px; }
+  .sign { flex-direction: column; align-items: center; }
+  .signName { flex: none; width: 100%; }
+  .homeMascot { order: -1; margin: 0 0 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .slot { transition: none; }
+  [data-on='true'] > .tagline { animation: none; }
 }
 
 /* ---- shared section layout ---- */

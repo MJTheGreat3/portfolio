@@ -8,7 +8,7 @@ const paths: Record<string, string> = {
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
   soundOn: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
   soundOff: 'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',
-  replay: 'M5 12a7 7 0 1 0 2-5M5 4v4h4',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 };
 
 export function Icon({ name }: { name: string }) {

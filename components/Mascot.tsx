@@ -39,7 +39,7 @@ export function Mascot({ outfit, state, face, size, lookAt }: Props) {
     const tick = () => {
       const el = ref.current;
       let eyeDx = 0;
-      if (el && look.current) {
+      if (el && look.current && Number.isFinite(look.current.x)) {
         const r = el.getBoundingClientRect();
         eyeDx = Math.max(-1, Math.min(1, Math.round((look.current.x - (r.left + r.width / 2)) / 200)));
       }

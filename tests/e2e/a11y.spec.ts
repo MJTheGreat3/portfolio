@@ -16,6 +16,8 @@ test('axe finds no serious or critical violations on the built page', async ({ p
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.waitForTimeout(800);
+  // the tagline's tube flickers on; check it once it holds steady
+  await page.locator('#home [data-slot="tagline"] span').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   const { violations } = await new AxeBuilder({ page }).analyze();
   const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`);
   expect(bad).toEqual([]);

@@ -18,7 +18,6 @@ describe('reduce', () => {
     expect(reduce(p, 'skip')).toBe('done'));
   test('click while building is ignored', () => expect(reduce('building', 'click')).toBe('building'));
   test('tick while idle does nothing', () => expect(reduce('idle', 'tick')).toBe('idle'));
-  test('replay from done gives booting', () => expect(reduce('done', 'replay')).toBe('booting'));
   test('done stays done on tick and click', () => {
     expect(reduce('done', 'tick')).toBe('done');
     expect(reduce('done', 'click')).toBe('done');

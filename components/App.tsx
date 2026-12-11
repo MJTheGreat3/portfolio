@@ -91,7 +91,6 @@ export function App() {
       audio.current?.stopAll();
       scrubbed.current = false;
       setAutoDive(false);
-      shown.current = null; // the scene unmounts; a replay detects the device afresh
     }
     if (phase === 'booting') scrollTo({ top: 0 });
   }, [phase, send]);
@@ -121,8 +120,8 @@ export function App() {
     tier.current = t;
     setZoom(t === 'full' ? OVERSCAN : 1);
     // Lost WebGL mid-intro: the still scene has no dive to finish it, so go straight to the page.
-    // Only a real drop from 3D to still (lost WebGL) ends the intro; a scene that starts out still (a phone,
-    // or a replay re-detecting the device) must not.
+    // Only a real drop from 3D to still (lost WebGL) ends the intro; a scene that starts out still (a phone)
+    // must not.
     if (t === 'still' && was === 'full') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
   }, []);
 
@@ -148,6 +147,22 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [seen, phase]);
 
+  // The home mascot taps the sign now and then, but only while home is on screen.
+  const onHome = useRef(true);
+  onHome.current = seen.section === 'home';
+  const tap = useCallback(() => {
+    if (!onHome.current) return;
+    setMState((m) => mascotReducer(m, 'hoverProject'));
+    window.setTimeout(() => setMState((m) => mascotReducer(m, 'idleLong')), 700);
+  }, []);
+  // The home mascot's eyes follow the pointer; a mutable point, so moving the mouse never re-renders the page.
+  const pointer = useRef({ x: NaN, y: NaN });
+  useEffect(() => {
+    const move = (e: PointerEvent) => { pointer.current.x = e.clientX; pointer.current.y = e.clientY; };
+    addEventListener('pointermove', move, { passive: true });
+    return () => removeEventListener('pointermove', move);
+  }, []);
+
   const showScene = phase === 'idle' || phase === 'booting' || phase === 'face' || phase === 'expanding';
   const showPage = phase === 'expanding' || phase === 'building' || phase === 'done';
   const mascotSize = useMemo(() => (showPage ? 260 : 0), [showPage]);
@@ -161,7 +176,7 @@ export function App() {
   };
   const homeMascot = mascotSize && (phase !== 'done' || seen.section === 'home') ? (
     <motion.div layoutId="mascot" data-mascot-dock={phase === 'done' ? '' : undefined}>
-      <Mascot outfit="casual" state={phase === 'building' ? 'look' : mState} face={faceFor[phase === 'building' ? 'nod' : mState]} size={mascotSize} />
+      <Mascot outfit="casual" state={phase === 'building' ? 'look' : mState} face={faceFor[phase === 'building' ? 'nod' : mState]} size={mascotSize} lookAt={pointer.current} />
     </motion.div>
   ) : null;
 
@@ -194,7 +209,7 @@ export function App() {
         {showPage && <DotField />}
         <MotionConfig reducedMotion="user">
         <LayoutGroup>
-          <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} />
+          <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} onTap={tap} />
           <Projects mascot={hop('projects')} />
           <Experience mascot={hop('experience')} />
           <Skills mascot={hop('skills')} />
@@ -229,7 +244,6 @@ export function App() {
             a.setMuted(!a.muted());
             setMuted(a.muted());
           }}
-          onReplay={() => send(reduced.current ? 'skip' : 'replay')}
         />
       )}
     </>

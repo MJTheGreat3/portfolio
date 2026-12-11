@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NeonTitle } from '@/components/NeonTitle';
 import { ThinkingOrb } from '@/components/ThinkingOrb';
 
@@ -23,7 +23,16 @@ describe('NeonTitle', () => {
 
   test('renders the five tube layers: casing, inner casing, glow, tube, core', () => {
     const { container } = render(<NeonTitle text="Matt" />);
-    expect(container.querySelectorAll('use')).toHaveLength(5);
+    expect(container.querySelectorAll('text')).toHaveLength(5);
+  });
+
+  test('hovering a letter makes only that letter\'s light layers stutter, and a tap from outside does too', () => {
+    const { container, rerender } = render(<NeonTitle text="Matt" />);
+    fireEvent.pointerOver(container.querySelectorAll('tspan[data-i="1"]')[0]);
+    const lit = () => [...container.querySelectorAll('tspan[class]')].map((t) => t.getAttribute('data-i'));
+    expect(lit()).toEqual(['1', '1', '1']); // glow, tube, core; never the casing
+    rerender(<NeonTitle text="Matt" buzz={{ i: 3, n: 1 }} />);
+    expect(lit()).toEqual(['1', '3', '1', '3', '1', '3']);
   });
 
   test('two titles on a page do not share SVG ids', () => {

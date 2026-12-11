@@ -10,7 +10,6 @@ type Props = {
   onSelect(id: SectionId): void;
   muted: boolean;
   onToggleMute(): void;
-  onReplay(): void;
 };
 
 const ROOM = 220; // space left of the panel for the longest label bubble
@@ -33,20 +32,21 @@ function canRefract() {
   return !!nav.userAgentData?.brands.some((b) => b.brand === 'Chromium');
 }
 
-function Item({ label, icon, onClick, current, pressed, onOpen, section }: { label: string; icon: string; onClick(): void; current?: boolean; pressed?: boolean; onOpen(el: HTMLElement, label: string, keyboard?: boolean): void; section?: string }) {
+function Item({ label, icon, onClick, href, current, pressed, onOpen, section }: { label: string; icon: string; onClick?(): void; href?: string; current?: boolean; pressed?: boolean; onOpen(el: HTMLElement, label: string, keyboard?: boolean): void; section?: string }) {
+  const props = {
+    className: styles.button,
+    'aria-label': label,
+    onFocus: (e: React.FocusEvent<HTMLElement>) => e.currentTarget.matches(':focus-visible') && onOpen(e.currentTarget.parentElement!, label, true),
+  };
   return (
     <li className={styles.item} data-section={section} onPointerEnter={(e) => e.pointerType === 'mouse' && onOpen(e.currentTarget, label)}>
-      <button
-        type="button"
-        className={styles.button}
-        aria-label={label}
-        aria-current={current ? 'true' : undefined}
-        aria-pressed={pressed}
-        onClick={onClick}
-        onFocus={(e) => e.currentTarget.matches(':focus-visible') && onOpen(e.currentTarget.parentElement!, label, true)}
-      >
-        <Icon name={icon} />
-      </button>
+      {href ? (
+        <a {...props} href={href} download><Icon name={icon} /></a>
+      ) : (
+        <button {...props} type="button" aria-current={current ? 'true' : undefined} aria-pressed={pressed} onClick={onClick}>
+          <Icon name={icon} />
+        </button>
+      )}
     </li>
   );
 }
@@ -56,7 +56,7 @@ function Item({ label, icon, onClick, current, pressed, onOpen, section }: { lab
  * edge: panel and bubble are a single smooth shape, so the bubble carries the same refraction, rim light and
  * shadow, and stretches out and pulls back in with a spring.
  */
-export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props) {
+export function Dock({ active, onSelect, muted, onToggleMute }: Props) {
   const id = `liquid${useId().replace(/:/g, '')}`;
   const frame = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -346,7 +346,7 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
           ))}
           <li className={styles.rule} aria-hidden="true" />
           <Item label="Sound" icon={muted ? 'soundOff' : 'soundOn'} pressed={!muted} onClick={onToggleMute} onOpen={open} />
-          <Item label="Replay intro" icon="replay" onClick={onReplay} onOpen={open} />
+          <Item label="Download CV" icon="download" href="/cv.pdf" onOpen={open} />
         </ul>
       </div>
     </nav>

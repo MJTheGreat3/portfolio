@@ -20,7 +20,7 @@ test('Tab reaches every dock control in order', async ({ page }) => {
     await page.keyboard.press('Tab');
     names.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? ''));
   }
-  expect(names).toEqual(['Home', 'Projects', 'Experience', 'Skills', 'Beyond Code', 'Contact', 'Sound', 'Replay intro']);
+  expect(names).toEqual(['Home', 'Projects', 'Experience', 'Skills', 'Beyond Code', 'Contact', 'Sound', 'Download CV']);
 });
 
 test('focus shows the label too', async ({ page }) => {

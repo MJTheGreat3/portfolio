@@ -34,19 +34,6 @@ for (const vp of [{ width: 650, height: 900 }, { width: 768, height: 1024 }, { w
   });
 }
 
-test('replay intro respects reduced motion', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Skip intro' }).click();
-  await page.getByRole('button', { name: 'Replay intro' }).click();
-  await page.waitForTimeout(600);
-  await expect(page.locator('[data-swarm]')).toHaveCount(0);
-  await expect(page.locator('[data-phase="booting"]')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  await ctx.close();
-});
-
 test('phones get a short fade instead of the full intro', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const page = await ctx.newPage();

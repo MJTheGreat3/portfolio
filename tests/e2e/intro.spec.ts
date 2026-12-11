@@ -72,13 +72,6 @@ test('reduced motion skips the swarm', async ({ browser }) => {
   await ctx.close();
 });
 
-test('replay intro from the dock goes back to the desk', async ({ page }) => {
-  await page.goto('/?scene=still');
-  await page.getByRole('button', { name: 'Skip intro' }).click();
-  await page.getByRole('button', { name: 'Replay intro' }).click();
-  await expect(page.locator('[data-scene]')).toBeVisible();
-});
-
 const diveAt = (page: Page) => page.locator('[data-scene="3d"]').evaluate((el) => Number((el as HTMLElement).style.getPropertyValue('--dive') || 0));
 const scroll = async (page: Page, dy: number, times: number) => {
   for (let i = 0; i < times; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(16); }

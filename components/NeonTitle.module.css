@@ -1,0 +1,16 @@
+/* A loose electrode: the tube drops out and catches a few times, then holds. Only the light layers stutter, not the casing. */
+.buzz { animation: buzz 900ms linear; }
+
+@keyframes buzz {
+  0%, 100% { stroke-opacity: 1; }
+  8% { stroke-opacity: 0.12; }
+  14% { stroke-opacity: 0.9; }
+  22% { stroke-opacity: 0.18; }
+  30% { stroke-opacity: 1; }
+  46% { stroke-opacity: 0.4; }
+  52% { stroke-opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buzz { animation: none; }
+}
