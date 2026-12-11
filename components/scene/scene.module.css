@@ -52,18 +52,6 @@
   background: var(--black) url('/desk/wide.webp') center / 100% 100% no-repeat;
 }
 
-.stillHotspot {
-  position: absolute;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  cursor: pointer;
-}
-.stillHotspot:hover, .stillHotspot:focus-visible {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--orange) 22%, transparent), transparent);
-}
-.stillHotspot:focus-visible { outline: 2px solid color-mix(in srgb, var(--orange) 70%, transparent); outline-offset: 2px; }
-
 .stillClock {
   position: absolute;
   mix-blend-mode: screen;

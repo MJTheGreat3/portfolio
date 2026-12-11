@@ -87,6 +87,7 @@ const scroll = async (page: Page, dy: number, times: number) => {
 test('scrolling dives through the CRT into the page', async ({ page }) => {
   await page.goto('/?scene=3d');
   await page.locator('[data-scene="3d"]').waitFor();
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 20000 });
   await page.mouse.move(640, 360);
   await scroll(page, 120, 24);
   await expect(page.locator('[data-swarm]')).toHaveCount(1, { timeout: 20000 });
@@ -96,10 +97,20 @@ test('scrolling dives through the CRT into the page', async ({ page }) => {
 test('scrolling back up reverses the dive', async ({ page }) => {
   await page.goto('/?scene=3d');
   await page.locator('[data-scene="3d"]').waitFor();
+  await page.locator('[data-loader]').waitFor({ state: 'detached', timeout: 20000 });
   await page.mouse.move(640, 360);
   await scroll(page, 120, 8);
   await expect.poll(() => diveAt(page)).toBeGreaterThan(0.3);
   await scroll(page, -120, 8);
   await expect.poll(() => diveAt(page)).toBeLessThan(0.05);
   await expect(built(page)).toHaveCount(0);
+});
+
+test('a loading screen covers the desk until it has drawn, then the lamp reveals it', async ({ page }) => {
+  await page.goto('/?scene=still');
+  await expect(page.locator('[data-loader]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible();
+  await expect(page.locator('[data-loader]')).toHaveAttribute('data-state', 'reveal', { timeout: 15000 });
+  await expect(page.locator('[data-loader]')).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator('[data-scene="still"]')).toBeVisible();
 });

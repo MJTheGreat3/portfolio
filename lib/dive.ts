@@ -18,7 +18,8 @@ export function wheelPixels(deltaY: number, deltaMode: number) {
 const tanHalf = Math.tan((FOV / 2) * (Math.PI / 180));
 
 // Distance at which the photo covers the viewport, with a little overscan so pointer sway never shows an edge.
-export const coverDistance = (aspect: number, overscan = 1.06) =>
+export const OVERSCAN = 1.06;
+export const coverDistance = (aspect: number, overscan = OVERSCAN) =>
   Math.min(PLANE.h / 2 / tanHalf, PLANE.w / 2 / (tanHalf * aspect)) / overscan;
 
 // Distance at which the CRT glass fills most of the view, bezel still showing.

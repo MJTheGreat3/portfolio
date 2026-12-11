@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { coverDistance, divePose, diveStage, FOV, screenDistance, wheelPixels } from '@/lib/dive';
-import { PLANE, SCREEN, toWorld } from '@/lib/desk';
+import { PHOTO, PLANE, SCREEN, photoToScreen, toWorld } from '@/lib/desk';
 
 const tanHalf = Math.tan((FOV / 2) * (Math.PI / 180));
 
@@ -43,5 +43,20 @@ describe('CRT dive', () => {
     expect(wheelPixels(3, 1)).toBe(48);
     expect(wheelPixels(1, 2)).toBe(800);
     expect(wheelPixels(100, 0)).toBe(100);
+  });
+});
+
+describe('photo to screen', () => {
+  test('the photo centre lands on the viewport centre', () => {
+    expect(photoToScreen(PHOTO.w / 2, PHOTO.h / 2, 1280, 800)).toEqual([640, 400]);
+  });
+  test('the photo covers a wide viewport edge to edge', () => {
+    const [x0] = photoToScreen(0, PHOTO.h / 2, 2560, 800);
+    const [x1] = photoToScreen(PHOTO.w, PHOTO.h / 2, 2560, 800);
+    expect([x0, x1]).toEqual([0, 2560]);
+  });
+  test('zoom scales around the centre', () => {
+    const [x] = photoToScreen(0, PHOTO.h / 2, 1600, 900, 2);
+    expect(x).toBe(800 - 1600);
   });
 });

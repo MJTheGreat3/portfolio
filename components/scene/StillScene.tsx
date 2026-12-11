@@ -1,18 +1,25 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import type { IntroPhase } from '@/lib/intro';
-import { hotspots } from '@/lib/hotspots';
 import { drawCrtScreen } from '@/lib/crtScreen';
 import { drawClock } from '@/lib/clock';
-import { CLOCK, CLOCK_CANVAS, SCREEN, clockQuad, pct } from '@/lib/desk';
+import { CLOCK, CLOCK_CANVAS, CLOCK_SHADE, PHOTO, SCREEN, clockQuad, pct } from '@/lib/desk';
 import styles from './scene.module.css';
 
-type Props = { phase?: IntroPhase; onHotspot(id: string): void; onCrtClick(): void };
+type Props = { phase?: IntroPhase; onCrtClick(): void; onReady?(): void };
 
-// The desk photo with the live CRT screen and clock drawn over it, and the same hotspots as real buttons.
-export function StillScene({ phase = 'idle', onHotspot, onCrtClick }: Props) {
+// The desk photo with the live CRT screen and clock drawn over it.
+export function StillScene({ phase = 'idle', onCrtClick, onReady }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const clock = useRef<HTMLCanvasElement>(null);
+
+  // Ready once the photo and the clock's shading are decoded (a failed image still lets the page go on).
+  useEffect(() => {
+    let alive = true;
+    const decode = (src: string) => Object.assign(new Image(), { src }).decode();
+    void Promise.allSettled([decode(PHOTO.src), decode(CLOCK_SHADE)]).then(() => alive && onReady?.());
+    return () => { alive = false; };
+  }, [onReady]);
 
   useEffect(() => {
     const ctx = clock.current?.getContext('2d');
@@ -44,21 +51,6 @@ export function StillScene({ phase = 'idle', onHotspot, onCrtClick }: Props) {
         <button type="button" className={styles.stillCrt} style={pct(SCREEN)} onClick={onCrtClick} aria-label="Start: turn on the computer">
           <canvas ref={ref} width={320} height={240} />
         </button>
-        {hotspots.flatMap((h) =>
-          h.rects.map((r, j) => (
-            <button
-              key={`${h.id}-${j}`}
-              type="button"
-              className={styles.stillHotspot}
-              style={pct(r)}
-              aria-label={h.label}
-              // the second jersey or book pile is a mouse target only; assistive tech gets one button per object
-              tabIndex={j === 0 ? 0 : -1}
-              aria-hidden={j > 0 || undefined}
-              onClick={() => onHotspot(h.id)}
-            />
-          )),
-        )}
       </div>
       <div className={styles.vignette} aria-hidden="true" />
     </div>

@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { detectTier, probeFps, readTierInput, type Tier } from '@/lib/device';
 import type { IntroPhase } from '@/lib/intro';
 import { StillScene } from './StillScene';
@@ -11,9 +11,10 @@ const DeskScene = dynamic(() => import('./DeskScene').then((m) => m.DeskScene), 
 type Props = {
   phase: IntroPhase;
   autoDive: boolean;
+  interactive: boolean;
+  onReady?(): void;
   onScrub(): void;
   onDived(): void;
-  onHotspot(id: string): void;
   onCrtClick(): void;
   onTier?(t: Tier): void;
 };
@@ -21,7 +22,8 @@ type Props = {
 // Picks the 3D desk or its still image. `?scene=3d` or `?scene=still` overrides detection.
 export function SceneGate(props: Props) {
   const [tier, setTier] = useState<Tier | null>(null);
-  const { onTier } = props;
+  const [readyTier, setReadyTier] = useState<Tier | null>(null);
+  const { onTier, onReady } = props;
 
   useEffect(() => {
     let alive = true;
@@ -45,12 +47,19 @@ export function SceneGate(props: Props) {
     if (tier) onTier?.(tier);
   }, [tier, onTier]);
 
+  // Ready only when the scene actually chosen for this device has drawn everything.
+  useEffect(() => {
+    if (tier && readyTier === tier) onReady?.();
+  }, [tier, readyTier, onReady]);
+  const stillReady = useCallback(() => setReadyTier('still'), []);
+  const fullReady = useCallback(() => setReadyTier('full'), []);
+
   // Until the tier is known, and whenever it is 'still', show the still image: fast first paint everywhere.
-  const still = <StillScene phase={props.phase} onHotspot={props.onHotspot} onCrtClick={props.onCrtClick} />;
+  const still = <StillScene phase={props.phase} onCrtClick={props.onCrtClick} onReady={stillReady} />;
   if (tier !== 'full') return still;
   return (
     <SceneBoundary fallback={still} onError={() => setTier('still')}>
-      <DeskScene {...props} />
+      <DeskScene {...props} onReady={fullReady} />
     </SceneBoundary>
   );
 }

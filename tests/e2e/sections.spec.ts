@@ -51,12 +51,6 @@ test('home HTML served without JavaScript contains the tagline and every project
   for (const p of projects) expect(html).toContain(p.title.replace(/&/g, '&amp;'));
 });
 
-test('every desk hotspot jumps to its section', async ({ page }) => {
-  await page.goto('/?scene=still');
-  await page.getByRole('button', { name: 'Books' }).click();
-  await expect(page.locator('#beyond')).toBeInViewport({ ratio: 0.2 });
-});
-
 test('placeholder proof says it is coming soon', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip intro' }).click();

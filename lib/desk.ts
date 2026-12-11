@@ -18,6 +18,16 @@ export const clockQuad = (): [number, number][] =>
 // A sharper upscale of the monitor area (public/desk/close.webp), faded in as the camera dives.
 export const CLOSE: Rect & { src: string } = { x: 900, y: 380, w: 890, h: 700, src: '/desk/close.webp' };
 
+// The lamp bulb: the loading screen's light spreads out from here.
+export const LAMP: [number, number] = [2035, 464];
+
+// Where a photo pixel lands on screen when the photo covers a vw x vh viewport, centred, scaled up by zoom.
+export function photoToScreen(px: number, py: number, vw: number, vh: number, zoom = 1): [number, number] {
+  const w = Math.max(vw, (vh * PHOTO.w) / PHOTO.h) * zoom;
+  const h = (w * PHOTO.h) / PHOTO.w;
+  return [vw / 2 + (px / PHOTO.w - 0.5) * w, vh / 2 + (py / PHOTO.h - 0.5) * h];
+}
+
 export const pct = (r: Rect) => ({
   left: `${(r.x / PHOTO.w) * 100}%`,
   top: `${(r.y / PHOTO.h) * 100}%`,

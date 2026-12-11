@@ -46,3 +46,51 @@
 @media (prefers-reduced-motion: reduce) {
   .sceneLayer { transition: opacity 200ms linear; }
 }
+
+/* Lamp switch-on loader: black room, warming bulb, blinking clock; then a light pool reveals the desk. */
+.loader {
+  --r: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: auto;
+}
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+  -webkit-mask: radial-gradient(circle at var(--lx) var(--ly), transparent calc(var(--r) * 0.55), #000 var(--r));
+  mask: radial-gradient(circle at var(--lx) var(--ly), transparent calc(var(--r) * 0.55), #000 var(--r));
+}
+.loader[data-state='reveal'] { pointer-events: none; }
+
+.bulb {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: 18vmin;
+  height: 18vmin;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff4d6 0%, #ffe7b0 18%, color-mix(in srgb, #ffe7b0 25%, transparent) 45%, transparent 100%);
+  animation: warm 2.4s ease-out forwards, flicker 3.1s steps(1) infinite;
+}
+.loader[data-state='reveal'] .bulb { animation: none; opacity: 0; transition: opacity 900ms ease; }
+
+@keyframes warm { from { opacity: 0.08; scale: 0.6; } to { opacity: 0.85; scale: 1; } }
+@keyframes flicker { 0%, 100% { filter: none; } 7% { filter: brightness(0.6); } 9% { filter: none; } 61% { filter: brightness(0.8); } 62% { filter: none; } }
+
+.loaderClock {
+  position: absolute;
+  mix-blend-mode: screen;
+  mask: url('/desk/clock-shade.png') center / 100% 100% no-repeat;
+  animation: blink 1s steps(1) infinite;
+  transition: opacity 250ms ease;
+}
+.loader[data-state='reveal'] .loaderClock { animation: none; }
+@keyframes blink { 50% { visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .loaderClock { animation: none; opacity: 0.85; }
+}

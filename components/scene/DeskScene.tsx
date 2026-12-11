@@ -3,13 +3,11 @@ import { Suspense, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IntroPhase } from '@/lib/intro';
-import { hotspots } from '@/lib/hotspots';
 import { CLOCK, CLOCK_CANVAS, CLOCK_SHADE, CLOSE, PHOTO, PLANE, SCREEN, clockQuad, toWorld, type Rect } from '@/lib/desk';
 import { DIVE_PX, FOV, clamp01, closeOpacity, divePose, wheelPixels } from '@/lib/dive';
 import { drawCrtScreen } from '@/lib/crtScreen';
 import { drawClock } from '@/lib/clock';
 import { palette } from '@/lib/tokens';
-import { Hotspots } from './Hotspots';
 import { DivePass } from './DivePass';
 import { Motes } from './Motes';
 import styles from './scene.module.css';
@@ -17,9 +15,10 @@ import styles from './scene.module.css';
 type Props = {
   phase: IntroPhase;
   autoDive: boolean;
+  interactive: boolean; // false while the loading screen covers the desk
+  onReady?(): void;
   onScrub(): void;
   onDived(): void;
-  onHotspot(id: string): void;
   onCrtClick(): void;
 };
 
@@ -125,6 +124,15 @@ function Clock() {
   );
 }
 
+// Mounted inside the same Suspense as the photo and clock: once they have loaded, wait for a few drawn frames.
+function Ready({ onReady }: { onReady?(): void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (++frames.current === 3) onReady?.();
+  });
+  return null;
+}
+
 type Dive = { target: number; p: number; done: boolean };
 
 // Eases the dive toward its scroll target (or plays it, after a click) and dollies the camera straight at the glass.
@@ -151,17 +159,16 @@ function CameraRig({ dive, autoDive, onDived, ui }: { dive: RefObject<Dive>; aut
   return null;
 }
 
-export function DeskScene({ phase, autoDive, onScrub, onDived, onHotspot, onCrtClick }: Props) {
+export function DeskScene({ phase, autoDive, interactive, onScrub, onDived, onCrtClick, onReady }: Props) {
   const dive = useRef<Dive>({ target: 0, p: 0, done: false });
   const ui = useRef<HTMLDivElement>(null);
-  const glow = useMemo(() => softMask(128, 128, 40, 14), []);
-  const cb = useRef({ onScrub, autoDive });
-  cb.current = { onScrub, autoDive };
+  const cb = useRef({ onScrub, autoDive, interactive });
+  cb.current = { onScrub, autoDive, interactive };
 
   // Scroll, swipe and arrow keys scrub the dive; the page under the scene must not scroll meanwhile.
   useEffect(() => {
     const nudge = (px: number) => {
-      if (cb.current.autoDive || dive.current.done) return;
+      if (!cb.current.interactive || cb.current.autoDive || dive.current.done) return;
       cb.current.onScrub();
       dive.current.target = clamp01(dive.current.target + px / DIVE_PX);
     };
@@ -209,12 +216,10 @@ export function DeskScene({ phase, autoDive, onScrub, onDived, onHotspot, onCrtC
         <color attach="background" args={[palette.black]} />
         <Suspense fallback={null}>
           <Photo dive={dive} />
+          <Clock />
+          <Ready onReady={onReady} />
         </Suspense>
         <Screen phase={phase} onClick={onCrtClick} />
-        <Suspense fallback={null}>
-          <Clock />
-        </Suspense>
-        <Hotspots onHotspot={onHotspot} glow={glow} />
         <Motes />
         <CameraRig dive={dive} autoDive={autoDive} onDived={onDived} ui={ui} />
         <DivePass dive={dive} />
@@ -224,9 +229,6 @@ export function DeskScene({ phase, autoDive, onScrub, onDived, onHotspot, onCrtC
       {/* keyboard and screen-reader access to everything clickable in the 3D scene */}
       <ul className={styles.srOnly} aria-label="Desk">
         <li><button type="button" onClick={onCrtClick}>Start: turn on the computer</button></li>
-        {hotspots.map((h) => (
-          <li key={h.id}><button type="button" onClick={() => onHotspot(h.id)}>{h.label}</button></li>
-        ))}
       </ul>
     </div>
   );

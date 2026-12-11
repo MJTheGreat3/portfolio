@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { outfitFor, type SectionId } from '@/lib/sections';
 import { createAudio, type Audio } from '@/lib/audio';
-import { hotspots } from '@/lib/hotspots';
 import { reduce, type IntroEvent, type IntroPhase } from '@/lib/intro';
 import { planSwarm, type CursorPath, type Slot } from '@/lib/swarm';
 import { faceFor, mascotReducer, type MascotState } from '@/lib/mascot/machine';
@@ -14,6 +13,8 @@ import { SceneGate } from './scene/SceneGate';
 import { Home, HOME_SLOTS } from './sections/Home';
 import { BeyondCode, Contact, Experience, Projects, Skills } from './sections/Sections';
 import { useActiveSection } from './useActiveSection';
+import { Loader } from './intro/Loader';
+import { OVERSCAN } from '@/lib/dive';
 import intro from './intro/intro.module.css';
 
 // The swarm (and anime.js) only runs on a first desktop visit, so it loads on demand.
@@ -44,6 +45,16 @@ export function App() {
   const audio = useRef<Audio | null>(null);
   const scrubbed = useRef(false); // the visitor is scrolling the dive, so it never plays itself
   const [autoDive, setAutoDive] = useState(false);
+  // Loading screen: shown until the chosen scene has drawn everything, then the lamp reveal plays once.
+  const [ready, setReady] = useState(false);
+  const [loaderGone, setLoaderGone] = useState(false);
+  const [zoom, setZoom] = useState(1); // the 3D view shows the photo slightly zoomed (overscan); the still does not
+  const onReady = useCallback(() => setReady(true), []);
+  const onLoaderGone = useCallback(() => setLoaderGone(true), []);
+  useEffect(() => {
+    const id = window.setTimeout(() => setReady(true), 10000); // never trap a visitor behind a stalled load
+    return () => window.clearTimeout(id);
+  }, []);
 
   const send = useCallback((e: IntroEvent) => setPhase((p) => reduce(p, e)), []);
 
@@ -103,6 +114,7 @@ export function App() {
   const skip = () => send('skip');
   const onTier = useCallback((t: 'full' | 'still') => {
     tier.current = t;
+    setZoom(t === 'full' ? OVERSCAN : 1);
     // Lost WebGL mid-intro: the still scene has no dive to finish it, so go straight to the page.
     if (t === 'still') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
   }, []);
@@ -147,18 +159,17 @@ export function App() {
           <SceneGate
             phase={phase}
             autoDive={autoDive}
+            interactive={ready}
+            onReady={onReady}
             onScrub={scrub}
             onDived={() => send('dive')}
-            onHotspot={(id) => {
-              const h = hotspots.find((x) => x.id === id);
-              send('skip');
-              if (h) requestAnimationFrame(() => goTo(h.section));
-            }}
             onCrtClick={start}
             onTier={onTier}
           />
         </div>
       )}
+
+      {showScene && !loaderGone && <Loader ready={ready} zoom={zoom} onGone={onLoaderGone} />}
 
       {phase !== 'done' && (
         <div className={intro.controls} data-intro>
