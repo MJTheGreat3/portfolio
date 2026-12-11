@@ -8,6 +8,7 @@ import { reduce, type IntroEvent, type IntroPhase } from '@/lib/intro';
 import { planSwarm, type CursorPath, type Slot } from '@/lib/swarm';
 import { faceFor, mascotReducer, type MascotState } from '@/lib/mascot/machine';
 import { Dock } from './Dock';
+import { DotField } from './DotField';
 import { Mascot } from './Mascot';
 import { SceneGate } from './scene/SceneGate';
 import { Home, HOME_SLOTS } from './sections/Home';
@@ -90,6 +91,7 @@ export function App() {
       audio.current?.stopAll();
       scrubbed.current = false;
       setAutoDive(false);
+      shown.current = null; // the scene unmounts; a replay detects the device afresh
     }
     if (phase === 'booting') scrollTo({ top: 0 });
   }, [phase, send]);
@@ -112,11 +114,16 @@ export function App() {
   };
 
   const skip = () => send('skip');
+  const shown = useRef<'full' | 'still' | null>(null); // the tier this scene instance last reported
   const onTier = useCallback((t: 'full' | 'still') => {
+    const was = shown.current;
+    shown.current = t;
     tier.current = t;
     setZoom(t === 'full' ? OVERSCAN : 1);
     // Lost WebGL mid-intro: the still scene has no dive to finish it, so go straight to the page.
-    if (t === 'still') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
+    // Only a real drop from 3D to still (lost WebGL) ends the intro; a scene that starts out still (a phone,
+    // or a replay re-detecting the device) must not.
+    if (t === 'still' && was === 'full') setPhase((p) => (p === 'booting' || p === 'face' ? 'done' : p));
   }, []);
 
   // While a dock click scrolls the page, the sections it passes must not move the selection: the bead
@@ -184,6 +191,7 @@ export function App() {
       )}
 
       <main data-page style={{ visibility: showPage ? 'visible' : 'hidden' }}>
+        {showPage && <DotField />}
         <MotionConfig reducedMotion="user">
         <LayoutGroup>
           <Home revealed={phase === 'done' ? 'all' : revealed} mascot={homeMascot} />
