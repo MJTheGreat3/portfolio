@@ -161,7 +161,7 @@ export function App() {
 
   const showScene = phase === 'idle' || phase === 'booting' || phase === 'face' || phase === 'expanding';
   const showPage = phase === 'expanding' || phase === 'building' || phase === 'done';
-  const mascotSize = useMemo(() => (showPage ? 260 : 0), [showPage]);
+  const mascotSize = useMemo(() => (showPage ? 220 : 0), [showPage]);
   const hop = (id: SectionId): ReactNode => {
     if (phase !== 'done' || seen.section !== id || id === 'home') return null;
     return (

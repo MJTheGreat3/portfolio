@@ -31,7 +31,7 @@ export type DockShape = {
   bubble: { y: number; len: number; squash?: number }; // centre line, reach out of the panel, and 0..1 thinning while it stretches fast
 };
 
-export const BUBBLE_H = 36;
+export const BUBBLE_H = 42;
 const FILLET = 24; // a wide, soft neck so the bubble reads as a drop pulled out of the panel
 
 /** The dock outline: panel on the right of the layer, bubble reaching left at height bubble.y. */

@@ -8,7 +8,7 @@
 }
 
 /* The panel's box: the icons set its size; the glass body is drawn around it, reaching left for the label. */
-.frame { position: relative; padding: 8px; }
+.frame { position: relative; padding: 10px; }
 
 .body { position: absolute; right: 0; top: 0; pointer-events: none; }
 .glass, .shadow { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -43,7 +43,7 @@
   position: absolute;
   translate: 0 -50%;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1;
   color: var(--ash);
   text-shadow: 0 1px 2px color-mix(in srgb, var(--black) 60%, transparent); /* keeps the label crisp on glass */
@@ -59,30 +59,31 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .item { display: flex; align-items: center; }
 
 .button {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: transparent;
   color: var(--ash);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(.2,.8,.2,1), color 180ms, background 180ms;
 }
 
+.button svg { width: 26px; height: 26px; }
 .button:hover, .button:focus-visible { color: var(--orange); }
 .button:focus-visible { outline: 1.5px solid color-mix(in srgb, var(--orange) 70%, transparent); outline-offset: -3px; }
 .button:active { transform: scale(0.92); }
 .button[aria-current='true'] { color: var(--red); }
 
-.rule { height: 1px; margin: 4px 8px; background: color-mix(in srgb, var(--ash) 20%, transparent); }
+.rule { height: 1px; margin: 4px 10px; background: color-mix(in srgb, var(--ash) 20%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
@@ -94,6 +95,7 @@
   /* Over text and buttons the glass needs a darker tint to keep the icons readable. */
   .glass { background: color-mix(in srgb, var(--black) 62%, transparent); }
   .list { flex-direction: row; gap: 2px; }
-  .button { width: 38px; height: 38px; }
+  .button { width: 40px; height: 40px; }
+  .button svg { width: 23px; height: 23px; }
   .rule { width: 1px; height: auto; margin: 8px 2px; }
 }

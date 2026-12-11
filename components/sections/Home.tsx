@@ -12,7 +12,7 @@ export const HOME_SLOTS = ['title', 'tagline'] as const;
 
 type Props = { revealed: 'all' | ReadonlySet<string>; mascot: React.ReactNode; onPose(s: MascotState): void };
 
-// Home: the name as a neon sign with the mascot leaning on its last letter, and the tagline as a second, dimmer tube.
+// Home: the name as a neon sign with the mascot standing beside it, and the tagline as a second, dimmer tube.
 // Every so often the mascot walks along the tops of the letters, and each one stutters as he steps on it;
 // hovering a letter does the same.
 export function Home({ revealed, mascot, onPose }: Props) {

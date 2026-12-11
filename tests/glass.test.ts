@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dockSdf, lensMap, outline, roundBox, sectionProgress, smoothUnion } from '@/lib/liquid';
+import { BUBBLE_H, dockSdf, lensMap, outline, roundBox, sectionProgress, smoothUnion } from '@/lib/liquid';
 
 const shape = (len: number, y = 200) => ({ w: 300, h: 400, panelW: 60, radius: 24, bubble: { y, len } });
 
@@ -33,7 +33,7 @@ describe('liquid glass dock', () => {
   test('the bubble joins the panel with a fillet, not a sharp corner', () => {
     const sdf = dockSdf(shape(120, 200));
     // just outside the pill's top edge, right at the panel: filled in by the fillet
-    expect(sdf(238, 200 - 18 - 3)).toBeLessThan(0);
+    expect(sdf(238, 200 - BUBBLE_H / 2 - 3)).toBeLessThan(0);
   });
 
   test('the outline is a closed path around the shape', () => {

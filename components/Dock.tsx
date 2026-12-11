@@ -12,10 +12,10 @@ type Props = {
   onToggleMute(): void;
 };
 
-const ROOM = 220; // space left of the panel for the longest label bubble
-const RADIUS = 24;
+const ROOM = 240; // space left of the panel for the longest label bubble
+const RADIUS = 28;
 const RIM = 16; // refracting band inside the outline, px
-const PAD_X = 14; // label padding inside the bubble
+const PAD_X = 16; // label padding inside the bubble
 const K = 520; // spring stiffness; damping a little under critical so the glass settles with a soft wobble
 const C = 2 * Math.sqrt(K) * 0.72;
 

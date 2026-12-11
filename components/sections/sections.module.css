@@ -52,7 +52,7 @@
   pointer-events: none;
 }
 .signName { flex: 0 1 680px; min-width: 0; } /* the sign's natural width at 220px type */
-.homeMascot { flex: none; margin-left: clamp(-96px, -8vw, -40px); } /* leans in against the last letter */
+.homeMascot { flex: none; margin-left: clamp(24px, 4vw, 64px); } /* stands clear of the last letter */
 
 /* A second, thinner tube: dimmer than the name, and it stutters on a beat after it. */
 .tagline {

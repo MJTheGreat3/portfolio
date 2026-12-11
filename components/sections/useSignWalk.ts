@@ -62,7 +62,7 @@ export function useSignWalk(
       ctx.font = `700 ${size}px ${getComputedStyle(svg.querySelector('text')!).fontFamily}`;
       const total = ctx.measureText(text).width;
       const left = vb.width / 2 - total / 2;
-      ctx.lineWidth = size / 5.5; // the casing
+      ctx.lineWidth = size / 9; // the lit tube: the casing beyond it is near black, so standing on it looks like floating
       ctx.lineJoin = 'round';
       ctx.fillText(text, left, size);
       ctx.strokeText(text, left, size);
