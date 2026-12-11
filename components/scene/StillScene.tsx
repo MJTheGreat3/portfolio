@@ -4,7 +4,7 @@ import type { IntroPhase } from '@/lib/intro';
 import { hotspots } from '@/lib/hotspots';
 import { drawCrtScreen } from '@/lib/crtScreen';
 import { drawClock } from '@/lib/clock';
-import { CLOCK, SCREEN, pct } from '@/lib/desk';
+import { CLOCK, CLOCK_CANVAS, SCREEN, clockQuad, pct } from '@/lib/desk';
 import styles from './scene.module.css';
 
 type Props = { phase?: IntroPhase; onHotspot(id: string): void; onCrtClick(): void };
@@ -17,7 +17,7 @@ export function StillScene({ phase = 'idle', onHotspot, onCrtClick }: Props) {
   useEffect(() => {
     const ctx = clock.current?.getContext('2d');
     if (!ctx) return;
-    const tick = () => drawClock(ctx, 368, 120, new Date());
+    const tick = () => drawClock(ctx, CLOCK_CANVAS.w, CLOCK_CANVAS.h, new Date(), clockQuad());
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
@@ -40,7 +40,7 @@ export function StillScene({ phase = 'idle', onHotspot, onCrtClick }: Props) {
   return (
     <div className={styles.scene} data-scene="still">
       <div className={styles.stillStage}>
-        <canvas ref={clock} className={styles.stillClock} style={pct(CLOCK)} width={368} height={120} aria-hidden="true" />
+        <canvas ref={clock} className={styles.stillClock} style={pct(CLOCK)} width={CLOCK_CANVAS.w} height={CLOCK_CANVAS.h} aria-hidden="true" />
         <button type="button" className={styles.stillCrt} style={pct(SCREEN)} onClick={onCrtClick} aria-label="Start: turn on the computer">
           <canvas ref={ref} width={320} height={240} />
         </button>

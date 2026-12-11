@@ -67,6 +67,8 @@
 .stillClock {
   position: absolute;
   mix-blend-mode: screen;
+  /* the photo's shading across the display, so digits dim where the display is in shadow */
+  mask: url('/desk/clock-shade.png') center / 100% 100% no-repeat;
   pointer-events: none;
 }
 

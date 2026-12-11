@@ -4,7 +4,7 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IntroPhase } from '@/lib/intro';
 import { hotspots } from '@/lib/hotspots';
-import { CLOCK, CLOSE, PHOTO, PLANE, SCREEN, toWorld, type Rect } from '@/lib/desk';
+import { CLOCK, CLOCK_CANVAS, CLOCK_SHADE, CLOSE, PHOTO, PLANE, SCREEN, clockQuad, toWorld, type Rect } from '@/lib/desk';
 import { DIVE_PX, FOV, clamp01, closeOpacity, divePose, wheelPixels } from '@/lib/dive';
 import { drawCrtScreen } from '@/lib/crtScreen';
 import { drawClock } from '@/lib/clock';
@@ -103,23 +103,24 @@ function Screen({ phase, onClick }: { phase: IntroPhase; onClick(): void }) {
 
 // Live red LED digits on the alarm clock's blank display, in the visitor's local time.
 function Clock() {
-  const canvas = useMemo(() => Object.assign(document.createElement('canvas'), { width: 368, height: 120 }), []);
+  const canvas = useMemo(() => Object.assign(document.createElement('canvas'), { width: CLOCK_CANVAS.w, height: CLOCK_CANVAS.h }), []);
   const texture = useMemo(() => {
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, [canvas]);
+  const shade = useLoader(THREE.TextureLoader, CLOCK_SHADE); // the photo's shadow across the display dims the digits
   const shown = useRef(-1);
   useFrame(() => {
     const now = new Date();
     if (now.getSeconds() === shown.current) return;
     shown.current = now.getSeconds();
-    drawClock(canvas.getContext('2d')!, canvas.width, canvas.height, now);
+    drawClock(canvas.getContext('2d')!, canvas.width, canvas.height, now, clockQuad());
     texture.needsUpdate = true;
   });
   return (
     <Layer rect={CLOCK} z={0.004}>
-      <meshBasicMaterial map={texture} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial map={texture} alphaMap={shade} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
     </Layer>
   );
 }
@@ -210,7 +211,9 @@ export function DeskScene({ phase, autoDive, onScrub, onDived, onHotspot, onCrtC
           <Photo dive={dive} />
         </Suspense>
         <Screen phase={phase} onClick={onCrtClick} />
-        <Clock />
+        <Suspense fallback={null}>
+          <Clock />
+        </Suspense>
         <Hotspots onHotspot={onHotspot} glow={glow} />
         <Motes />
         <CameraRig dive={dive} autoDive={autoDive} onDived={onDived} ui={ui} />

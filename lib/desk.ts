@@ -5,8 +5,16 @@ export type Rect = { x: number; y: number; w: number; h: number };
 
 // The CRT glass: the live boot screen and mascot face are drawn here.
 export const SCREEN: Rect = { x: 1044, y: 504, w: 600, h: 452 };
-// The alarm clock's blank display on the window sill: live digits are drawn here.
-export const CLOCK: Rect = { x: 522, y: 828, w: 184, h: 60 };
+// The alarm clock's display on the window sill, just inside its rim, corner by corner (TL, TR, BR, BL).
+// It is turned and tipped back slightly, so live digits are warped onto this quad. CLOCK is the bounding
+// box where the digit canvas sits; clock-shade.png (same box, 2x) carries the photo's shading across the display.
+export const CLOCK_QUAD: [number, number][] = [[516, 833], [702, 822], [708, 880], [519, 895]];
+export const CLOCK_SHADE = '/desk/clock-shade.png';
+export const CLOCK: Rect = { x: 515, y: 821, w: 194, h: 74 };
+// The digit canvas (2x the box) and the display quad in that canvas's pixels.
+export const CLOCK_CANVAS = { w: CLOCK.w * 2, h: CLOCK.h * 2 };
+export const clockQuad = (): [number, number][] =>
+  CLOCK_QUAD.map(([x, y]) => [((x - CLOCK.x) / CLOCK.w) * CLOCK_CANVAS.w, ((y - CLOCK.y) / CLOCK.h) * CLOCK_CANVAS.h]);
 // A sharper upscale of the monitor area (public/desk/close.webp), faded in as the camera dives.
 export const CLOSE: Rect & { src: string } = { x: 900, y: 380, w: 890, h: 700, src: '/desk/close.webp' };
 
