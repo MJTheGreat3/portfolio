@@ -2,10 +2,10 @@
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { LAMP_LIGHT } from '@/lib/scene';
 import { palette } from '@/lib/tokens';
 
-const COUNT = 240;
+const COUNT = 260;
+const LAMP_LIGHT = '#FFE7B0'; // the photo's lamp colour
 
 function dot() {
   const c = document.createElement('canvas');
@@ -27,14 +27,14 @@ export function Motes() {
     const col = new Float32Array(COUNT * 3);
     const tints = [palette.orange, palette.red, LAMP_LIGHT].map((h) => new THREE.Color(h));
     for (let i = 0; i < COUNT; i++) {
-      pos.set([(Math.random() - 0.5) * 3, 0.05 + Math.random() * 1.7, -0.3 + Math.random() * 4.2], i * 3);
+      pos.set([(Math.random() - 0.5) * 14, (Math.random() - 0.5) * 8, 0.4 + Math.random() * 9], i * 3);
       tints[i % 3].toArray(col, i * 3);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const material = new THREE.PointsMaterial({
-      size: 0.018, map: dot(), vertexColors: true, transparent: true, opacity: 0.75,
+      size: 0.05, map: dot(), vertexColors: true, transparent: true, opacity: 0.6,
       blending: THREE.AdditiveBlending, depthWrite: false,
     });
     return { geometry, material, seeds: Float32Array.from({ length: COUNT }, () => Math.random() * 100) };
@@ -45,9 +45,9 @@ export function Motes() {
     const a = geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < COUNT; i++) {
       const s = seeds[i];
-      let y = a.getY(i) + dt * (0.015 + (s % 1) * 0.02);
-      if (y > 1.8) y = 0.05;
-      a.setXY(i, a.getX(i) + Math.sin(t * 0.3 + s) * dt * 0.012, y);
+      let y = a.getY(i) + dt * (0.04 + (s % 1) * 0.05);
+      if (y > 4) y = -4;
+      a.setXY(i, a.getX(i) + Math.sin(t * 0.3 + s) * dt * 0.03, y);
     }
     a.needsUpdate = true;
   });

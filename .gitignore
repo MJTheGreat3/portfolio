@@ -16,3 +16,4 @@ playwright-report/
 next-env.d.ts
 .DS_Store
 .env*
+assets-src/

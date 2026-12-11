@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { sections, outfitFor } from '@/lib/sections';
 import { anchorFor, anchorBox, type Anchor } from '@/lib/anchors';
 import { hotspots } from '@/lib/hotspots';
+import { PHOTO, SCREEN, type Rect } from '@/lib/desk';
 
 describe('sections', () => {
   test('are in spec order', () => {
@@ -49,18 +50,23 @@ describe('anchors', () => {
 });
 
 describe('hotspots', () => {
-  test('there are six with unique ids and valid sections', () => {
-    expect(hotspots).toHaveLength(6);
-    expect(new Set(hotspots.map((h) => h.id)).size).toBe(6);
+  test('there are five with unique ids and valid sections', () => {
+    expect(hotspots).toHaveLength(5);
+    expect(new Set(hotspots.map((h) => h.id)).size).toBe(5);
     const ids = sections.map((s) => s.id);
     for (const h of hotspots) expect(ids).toContain(h.section);
   });
 
-  test('cover gym, sports, music, dance, travel and books', () => {
-    expect(hotspots.map((h) => h.id).sort()).toEqual(['books', 'dance', 'gym', 'music', 'sports', 'travel']);
+  test('cover sports, music, dance, travel and books', () => {
+    expect(hotspots.map((h) => h.id).sort()).toEqual(['books', 'dance', 'music', 'sports', 'travel']);
   });
 
-  test('still positions are percentages', () => {
-    for (const h of hotspots) for (const p of h.stillPct) expect(p >= 0 && p <= 100).toBe(true);
+  test('every target sits inside the photo and clear of the CRT glass', () => {
+    const inside = (r: Rect, o: Rect) => r.x >= o.x && r.y >= o.y && r.x + r.w <= o.x + o.w && r.y + r.h <= o.y + o.h;
+    const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (const h of hotspots) for (const r of h.rects) {
+      expect(inside(r, { x: 0, y: 0, w: PHOTO.w, h: PHOTO.h }), h.id).toBe(true);
+      expect(overlaps(r, SCREEN), h.id).toBe(false);
+    }
   });
 });

@@ -42,43 +42,45 @@
 }
 
 .stillStage {
-  /* 16:10 stage that covers the viewport, so hotspot percentages line up with the image */
+  /* 16:9 stage that covers the viewport, so photo-pixel percentages line up with the image */
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100vw, 160vh);
-  height: max(62.5vw, 100vh);
+  width: max(100vw, 177.78vh);
+  height: max(56.25vw, 100vh);
   transform: translate(-50%, -50%);
-  background: var(--black) url('/scene-still.jpg') center / 100% 100% no-repeat;
+  background: var(--black) url('/desk/wide.webp') center / 100% 100% no-repeat;
 }
 
 .stillHotspot {
   position: absolute;
-  width: 64px;
-  height: 64px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
   border: 0;
+  border-radius: 12px;
   background: transparent;
   cursor: pointer;
 }
 .stillHotspot:hover, .stillHotspot:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange) 70%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--orange) 22%, transparent), transparent);
+}
+.stillHotspot:focus-visible { outline: 2px solid color-mix(in srgb, var(--orange) 70%, transparent); outline-offset: 2px; }
+
+.stillClock {
+  position: absolute;
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 .stillCrt {
   position: absolute;
-  left: 50%;
-  top: 47.8%;
-  width: 19.6%;
-  aspect-ratio: 4 / 3;
-  transform: translate(-50%, -50%);
   border: 0;
   padding: 0;
+  border-radius: 2.6% / 3.5%;
+  overflow: hidden;
   background: transparent;
+  opacity: 0.9;
   cursor: pointer;
 }
-.stillCrt canvas { width: 100%; height: 100%; display: block; }
+.stillCrt canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
 .hint {
   position: absolute;

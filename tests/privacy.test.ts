@@ -33,9 +33,9 @@ describe('photo privacy', () => {
     expect(withExif).toEqual([]);
   });
 
-  test('no photo of Matt is shipped: only the still scene and placeholders are raster images', () => {
+  test('no photo of Matt is shipped: only the desk photo and placeholders are raster images', () => {
     const rasters = shipped.filter((f) => /\.(png|jpe?g|webp|gif)$/i.test(f)).map((f) => f.slice(root.length + 1));
-    for (const r of rasters) expect(r, r).toMatch(/^public\/(scene-still|media\/placeholder-|icons\/)/);
+    for (const r of rasters) expect(r, r).toMatch(/^public\/(desk\/|media\/placeholder-|icons\/)/);
   });
 });
 

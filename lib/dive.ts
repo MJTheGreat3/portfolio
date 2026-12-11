@@ -1,7 +1,8 @@
-import { CAMERA, CRT_SCREEN } from './scene';
+import { PLANE, SCREEN, toWorld } from './desk';
 
 // Scroll distance (px) that takes the camera from the desk to inside the CRT.
 export const DIVE_PX = 2400;
+export const FOV = 34;
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const smoothstep = (a: number, b: number, x: number) => {
@@ -14,32 +15,39 @@ export function wheelPixels(deltaY: number, deltaMode: number) {
   return deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 800 : deltaY;
 }
 
-// Camera distance to the glass at each stage: desk, screen fills the frame, glass, inside.
-const KEYS: [number, number][] = [[0, CAMERA.start[2] - CRT_SCREEN[2]], [0.6, 1.05], [0.8, 0.5], [1, 0.16]];
+const tanHalf = Math.tan((FOV / 2) * (Math.PI / 180));
 
-// Interpolated in log space so the push-in feels like a constant-speed dive.
-export function screenDistance(p: number) {
-  const x = clamp01(p);
-  for (let i = 1; i < KEYS.length; i++) {
-    const [p0, d0] = KEYS[i - 1];
-    const [p1, d1] = KEYS[i];
-    if (x <= p1) return d0 * Math.pow(d1 / d0, (x - p0) / (p1 - p0));
-  }
-  return KEYS[KEYS.length - 1][1];
+// Distance at which the photo covers the viewport, with a little overscan so pointer sway never shows an edge.
+export const coverDistance = (aspect: number, overscan = 1.06) =>
+  Math.min(PLANE.h / 2 / tanHalf, PLANE.w / 2 / (tanHalf * aspect)) / overscan;
+
+// Distance at which the CRT glass fills most of the view, bezel still showing.
+export function fillDistance(aspect: number) {
+  const s = toWorld(SCREEN);
+  return Math.max(s.h / 0.85 / 2 / tanHalf, s.w / 0.92 / 2 / (tanHalf * aspect));
 }
 
-export type Pose = { pos: [number, number, number]; look: [number, number, number]; settle: number };
+// Camera distance to the photo at each stage: desk, screen fills the frame, glass, inside.
+// Interpolated in log space so the push-in feels like a constant-speed dive.
+export function screenDistance(p: number, start: number, fill: number) {
+  const keys: [number, number][] = [[0, start], [0.6, fill], [0.8, fill * 0.55], [1, fill * 0.2]];
+  const x = clamp01(p);
+  for (let i = 1; i < keys.length; i++) {
+    const [p0, d0] = keys[i - 1];
+    const [p1, d1] = keys[i];
+    if (x <= p1) return d0 * Math.pow(d1 / d0, (x - p0) / (p1 - p0));
+  }
+  return keys[keys.length - 1][1];
+}
 
-// Where the camera sits and looks at dive progress p (0 desk, 1 inside the CRT).
-export function divePose(p: number): Pose {
+// Camera position at dive progress p (0 desk, 1 inside the CRT): a straight dolly toward the glass, no rotation.
+export function divePose(p: number, aspect: number) {
+  const s = toWorld(SCREEN);
   const settle = smoothstep(0, 0.6, p);
-  const lerp = (a: number, b: number) => a + (b - a) * settle;
-  return {
-    pos: [CRT_SCREEN[0], lerp(CAMERA.start[1], CRT_SCREEN[1]), CRT_SCREEN[2] + screenDistance(p)],
-    look: [CRT_SCREEN[0], lerp(0.55, CRT_SCREEN[1]), lerp(0, CRT_SCREEN[2])],
-    settle,
-  };
+  return { x: s.x * settle, y: s.y * settle, z: screenDistance(p, coverDistance(aspect), fillDistance(aspect)), settle };
 }
 
 // Post-effect weights: warp bulges the glass and thickens scanlines, inside swaps the scene for the streak field.
 export const diveStage = (p: number) => ({ warp: smoothstep(0.45, 0.8, p), inside: smoothstep(0.78, 0.93, p) });
+// The sharper close-up photo fades in before its edges could show.
+export const closeOpacity = (p: number) => smoothstep(0.2, 0.45, p);

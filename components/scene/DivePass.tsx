@@ -16,6 +16,7 @@ varying vec2 vUv;
 
 float hash1(float n) { return fract(sin(n) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
 // Inside the tube: horizontal phosphor streaks of three widths, flowing sideways.
 vec3 streaks(vec2 uv) {
@@ -49,7 +50,7 @@ void main() {
     texture2D(tScene, uv + vec2(split, 0.0)).r,
     texture2D(tScene, uv).g,
     texture2D(tScene, uv - vec2(split, 0.0)).b);
-  col = mix(col, streaks(uv), uInside);
+  col = mix(col, aces(streaks(uv)), uInside); // the photo is shown as is; only the bright streaks need tone mapping
   col *= inFrame;
 
   gl_FragColor = vec4(col, 1.0);

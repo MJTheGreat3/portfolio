@@ -25,7 +25,7 @@ The site is a standard Next.js app. Vercel's free Hobby tier is enough; no envir
 
 - Copy lives in `content/`. Tests in `tests/content.test.ts` block resume numbers, "Matt Joseph" and "Matthew".
 - CV: edit `cv/resume.tex`, then run `scripts/build-cv.sh` (needs `brew install tectonic`).
-- Still image of the desk: `pnpm build && pnpm start -p 3100`, then `pnpm dlx tsx scripts/capture-still.ts`.
+- Desk photo: sources live in `assets-src/` (not in git). Export with `cwebp -q 90 -metadata none` to `public/desk/wide.webp`, and the monitor crop (x 900, y 380, 890×700, upscaled 2× in Upscayl) to `public/desk/close.webp`. If the photo changes, re-measure the rects in `lib/desk.ts` and `lib/hotspots.ts`.
 - Mascot art: `lib/mascot/sprites/matt.ts`.
 
 ## Verification log
