@@ -236,7 +236,8 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
   }, [draw, bake]);
 
   const s = lens ?? { w: 0, h: 0 };
-  const glassStyle = lens ? { backdropFilter: `url(#${id}) blur(1.5px) saturate(170%) brightness(1.08)` } : undefined;
+  // Frosted first (enough blur that text behind the dock never reads through it), then bent at the rim.
+  const glassStyle = lens ? { backdropFilter: `url(#${id}) blur(14px) saturate(160%) brightness(1.06)` } : undefined;
   const pathRef = (i: number) => (p: SVGPathElement | null) => { if (p) paths.current[i] = p; };
   const channel = (scale: number, row: string, name: string) => (
     <>
@@ -257,14 +258,14 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
         {/* Shadow of the whole glass body, drawn only outside it so it never darkens the glass itself. */}
         <svg className={styles.shadow}>
           <defs>
-            <filter id={`${id}s`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" /></filter>
+            <filter id={`${id}s`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
             <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-400" y="-400" width="2000" height="2000">
               <rect x="-400" y="-400" width="2000" height="2000" fill="#fff" />
               <path ref={pathRef(0)} fill="#000" />
             </mask>
           </defs>
           <g mask={`url(#${id}m)`}>
-            <path ref={pathRef(1)} className={styles.shadowFar} filter={`url(#${id}s)`} transform="translate(0 12)" />
+            <path ref={pathRef(1)} className={styles.shadowFar} filter={`url(#${id}s)`} transform="translate(0 8)" />
             <path ref={pathRef(2)} className={styles.shadowNear} transform="translate(0 2)" />
           </g>
         </svg>
@@ -288,8 +289,11 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
             <defs>
               <radialGradient id={`${id}h`} cx="0.75" cy="0" r="0.9"><stop offset="0" className={styles.sheenStop} /><stop offset="1" stopOpacity="0" className={styles.sheenStop} /></radialGradient>
               <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" className={styles.rimBright} /><stop offset="1" className={styles.rimSoft} /></linearGradient>
+              <linearGradient id={`${id}b`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" className={styles.lowGlow} /><stop offset="0.5" stopOpacity="0" className={styles.lowGlow} /></linearGradient>
             </defs>
             <path ref={pathRef(3)} fill={`url(#${id}h)`} />
+            {/* a soft glow rising from the lower half, like light gathering in the bottom of the glass */}
+            <path ref={pathRef(6)} fill={`url(#${id}b)`} />
             <path ref={pathRef(4)} className={styles.glow} />
             <path ref={pathRef(5)} fill="none" stroke={`url(#${id}r)`} strokeWidth="2" />
           </svg>
