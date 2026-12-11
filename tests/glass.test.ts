@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dockSdf, lensMap, outline, roundBox, smoothUnion } from '@/lib/liquid';
+import { dockSdf, lensMap, outline, roundBox, sectionProgress, smoothUnion } from '@/lib/liquid';
 
 const shape = (len: number, y = 200) => ({ w: 300, h: 400, panelW: 60, radius: 24, bubble: { y, len } });
 
@@ -51,5 +51,28 @@ describe('liquid glass dock', () => {
     const [rx] = at(241, 200); // near the left edge, light is pulled from the right (inward)
     expect(rx).toBeGreaterThan(128);
     expect(at(100, 200)).toEqual([128, 128]); // outside the glass
+  });
+});
+
+describe('selection bead follows the scroll', () => {
+  const tops = [0, 1000, 2000, 3000];
+  const at = (y: number) => sectionProgress(tops, y, 800, 2900);
+  test('rests on a section while it fills the middle of the screen', () => {
+    expect(at(0)).toBe(0);
+    expect(at(1100)).toBe(1); // section 1 spans the middle
+  });
+  test('glides between sections as their boundary crosses the middle, never backwards', () => {
+    let last = -1;
+    for (let y = 0; y <= 2900; y += 10) {
+      const f = at(y);
+      expect(f).toBeGreaterThanOrEqual(last - 1e-9);
+      last = f;
+    }
+    // the boundary at 1000 sits on the middle of the screen (600 + 400): halfway between the two icons
+    expect(at(600)).toBeGreaterThan(0.4);
+    expect(at(600)).toBeLessThan(0.6);
+  });
+  test('reaches the last section at the bottom even if it is too short to centre', () => {
+    expect(at(2900)).toBe(3);
   });
 });

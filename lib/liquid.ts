@@ -99,3 +99,22 @@ export function lensMap(w: number, h: number, sdf: Sdf, rim: number): Uint8Clamp
   }
   return out;
 }
+
+const ease = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Where the dock's selection bead sits, as a fractional section index, for a page scrolled to scrollY.
+ * It rests on a section while that section fills the middle of the screen and glides to the next one as
+ * their boundary crosses the middle, so it moves exactly as fast as the page does. tops are the sections'
+ * page offsets; near the very bottom it settles on the last section even if that one is too short to centre.
+ */
+export function sectionProgress(tops: number[], scrollY: number, viewH: number, maxScroll: number): number {
+  const mid = scrollY + viewH / 2;
+  let f = 0;
+  for (let i = 1; i < tops.length; i++) f += ease(tops[i] - viewH * 0.25, tops[i] + viewH * 0.25, mid);
+  const tail = ease(maxScroll - viewH * 0.4, maxScroll, scrollY);
+  return f + (tops.length - 1 - f) * tail;
+}

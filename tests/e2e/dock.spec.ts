@@ -62,3 +62,34 @@ test('clicking a far section moves the selection once, without bouncing through 
   await dock.getByRole('button', { name: 'Contact' }).click();
   expect(await seen).toEqual(['Home', 'Contact']);
 });
+
+test('the selection bead travels with the scroll instead of racing ahead of it', async ({ page }) => {
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await page.waitForTimeout(500);
+  const track = page.evaluate(
+    () =>
+      new Promise<{ s: number; b: number }[]>((done) => {
+        const out: { s: number; b: number }[] = [];
+        const t0 = performance.now();
+        const tick = () => {
+          out.push({ s: scrollY, b: Number(document.querySelector('nav ellipse')?.getAttribute('cy') ?? 0) });
+          if (performance.now() - t0 < 3000) requestAnimationFrame(tick);
+          else done(out);
+        };
+        tick();
+      }),
+  );
+  await dock.getByRole('button', { name: 'Contact' }).click();
+  const frames = await track;
+  const s0 = frames[0].s, s1 = frames[frames.length - 1].s;
+  const b0 = frames[0].b, b1 = frames[frames.length - 1].b;
+  expect(b1).toBeGreaterThan(b0 + 100); // it did travel down the dock
+  // never back, beyond the few pixels of spring wobble as it settles on each icon
+  for (let i = 1; i < frames.length; i++) expect(frames[i].b).toBeGreaterThanOrEqual(frames[i - 1].b - 4);
+  const scrolled = (f: { s: number }) => (f.s - s0) / (s1 - s0);
+  const travelled = (f: { b: number }) => (f.b - b0) / (b1 - b0);
+  const halfway = frames.find((f) => scrolled(f) >= 0.5)!;
+  expect(travelled(halfway)).toBeLessThan(0.9); // not already there while the page is only halfway
+  const arrived = frames.findIndex((f) => travelled(f) >= 0.98);
+  expect(scrolled(frames[arrived])).toBeGreaterThan(0.85); // arrives as the page does
+});

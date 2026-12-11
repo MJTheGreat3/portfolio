@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { sections, type SectionId } from '@/lib/sections';
-import { dockSdf, lensMap, outline, type DockShape } from '@/lib/liquid';
+import { dockSdf, lensMap, outline, sectionProgress, type DockShape } from '@/lib/liquid';
 import { Icon } from './Icon';
 import styles from './Dock.module.css';
 
@@ -33,9 +33,9 @@ function canRefract() {
   return !!nav.userAgentData?.brands.some((b) => b.brand === 'Chromium');
 }
 
-function Item({ label, icon, onClick, current, pressed, onOpen }: { label: string; icon: string; onClick(): void; current?: boolean; pressed?: boolean; onOpen(el: HTMLElement, label: string, keyboard?: boolean): void }) {
+function Item({ label, icon, onClick, current, pressed, onOpen, section }: { label: string; icon: string; onClick(): void; current?: boolean; pressed?: boolean; onOpen(el: HTMLElement, label: string, keyboard?: boolean): void; section?: string }) {
   return (
-    <li className={styles.item} onPointerEnter={(e) => e.pointerType === 'mouse' && onOpen(e.currentTarget, label)}>
+    <li className={styles.item} data-section={section} onPointerEnter={(e) => e.pointerType === 'mouse' && onOpen(e.currentTarget, label)}>
       <button
         type="button"
         className={styles.button}
@@ -190,16 +190,38 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
     run();
   }, [run]);
 
-  // The active bead follows the current section; it stays after a click and slides on to the next one.
-  useEffect(() => {
-    const li = frame.current?.querySelector('[aria-current="true"]')?.parentElement;
-    if (!li || !frame.current) return;
-    const [x, y] = centre(li, frame.current);
-    const n = now.current;
-    if (!n.ax && !n.ay) Object.assign(n, { ax: x, ay: y }); // first placement: no slide in from the corner
+  // The selection bead follows the page itself: it rests on a section's icon while that section is on screen
+  // and glides to the next as the page scrolls past their boundary, so a dock click carries it icon by icon at
+  // the pace of the scroll instead of racing ahead.
+  const follow = useCallback((snap = false) => {
+    const el = frame.current;
+    if (!el) return;
+    const items = sections.map((s) => el.querySelector(`[data-section="${s.id}"]`));
+    const tops = sections.map((s) => (document.getElementById(s.id)?.getBoundingClientRect().top ?? 0) + scrollY);
+    if (items.some((i) => !i)) return;
+    const f = sectionProgress(tops, scrollY, innerHeight, document.documentElement.scrollHeight - innerHeight);
+    const i = Math.min(items.length - 2, Math.floor(f));
+    const t = f - i;
+    const [x0, y0] = centre(items[i]!, el);
+    const [x1, y1] = centre(items[i + 1]!, el);
+    const x = x0 + (x1 - x0) * t;
+    const y = y0 + (y1 - y0) * t;
+    if (snap) Object.assign(now.current, { ax: x, ay: y, vax: 0, vay: 0 });
     target.current = { ...target.current, ax: x, ay: y };
     run();
-  }, [active, run]);
+  }, [run]);
+
+  useEffect(() => {
+    let queued = 0;
+    const onScroll = () => {
+      if (!queued) queued = requestAnimationFrame(() => { queued = 0; follow(); });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(queued);
+    };
+  }, [follow]);
 
   useEffect(() => {
     refract.current = canRefract();
@@ -215,12 +237,7 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
         body.current.style.width = `${geo.current.panelW + room}px`;
         body.current.style.height = `${geo.current.panelH}px`;
       }
-      const li = el.querySelector('[aria-current="true"]')?.parentElement;
-      if (li) {
-        const [x, y] = centre(li, el);
-        Object.assign(now.current, { ax: x, ay: y });
-        Object.assign(target.current, { ax: x, ay: y });
-      }
+      follow(true); // place the bead where the page is, without sliding in from the corner
       draw();
       bake();
     };
@@ -233,7 +250,7 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
       narrow.removeEventListener('change', measure);
       cancelAnimationFrame(raf.current);
     };
-  }, [draw, bake]);
+  }, [draw, bake, follow]);
 
   const s = lens ?? { w: 0, h: 0 };
   // Lightly frosted (what is behind stays recognisable but never sharp enough to compete), then bent at the rim.
@@ -325,7 +342,7 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
 
         <ul className={styles.list}>
           {sections.map((s) => (
-            <Item key={s.id} label={s.label} icon={s.icon} current={s.id === active} onClick={() => onSelect(s.id)} onOpen={open} />
+            <Item key={s.id} section={s.id} label={s.label} icon={s.icon} current={s.id === active} onClick={() => onSelect(s.id)} onOpen={open} />
           ))}
           <li className={styles.rule} aria-hidden="true" />
           <Item label="Sound" icon={muted ? 'soundOff' : 'soundOn'} pressed={!muted} onClick={onToggleMute} onOpen={open} />
