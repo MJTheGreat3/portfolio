@@ -20,6 +20,13 @@ const PAD_X = 14; // label padding inside the bubble
 const K = 520; // spring stiffness; damping a little under critical so the glass settles with a soft wobble
 const C = 2 * Math.sqrt(K) * 0.72;
 
+// Centre of an icon in the panel's own coordinates (the box the glass is drawn around).
+function centre(el: Element, frame: Element): [number, number] {
+  const r = el.getBoundingClientRect();
+  const f = frame.getBoundingClientRect();
+  return [r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top];
+}
+
 // Only Chromium can run an SVG filter on the backdrop; Safari and Firefox keep the frosted glass.
 function canRefract() {
   const nav = navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } };
@@ -57,16 +64,22 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
   const label = useRef<HTMLSpanElement>(null);
   const ruler = useRef<HTMLSpanElement>(null);
   const paths = useRef<SVGPathElement[]>([]);
-  const geo = useRef({ panelW: 0, panelH: 0, room: ROOM });
-  const target = useRef({ y: 0, len: 0, full: 1 });
-  const now = useRef({ y: 0, vy: 0, len: 0, vl: 0 });
+  // bead: radius of the glass bead that holds the active (and hovered) icon, just inside its button
+  const geo = useRef({ panelW: 0, panelH: 0, room: ROOM, bead: 21 });
+  const beadA = useRef<SVGEllipseElement>(null);
+  const beadH = useRef<SVGCircleElement>(null);
+  // y/len: the label bubble. a*: the bead on the active icon. h*: the bead under the pointer, which merges
+  // with the active bead when they are close, like two drops of glass.
+  const target = useRef({ y: 0, len: 0, full: 1, ax: 0, ay: 0, hx: 0, hy: 0, hr: 0 });
+  const now = useRef({ y: 0, vy: 0, len: 0, vl: 0, ax: 0, ay: 0, vax: 0, vay: 0, hx: 0, hy: 0, vhx: 0, vhy: 0, hr: 0, vhr: 0 });
   const raf = useRef(0);
   const [lens, setLens] = useState<{ href: string; w: number; h: number } | null>(null);
   const refract = useRef(false);
 
   const shape = useCallback((): DockShape => {
     const { panelW, panelH, room } = geo.current;
-    return { w: panelW + room, h: panelH, panelW, radius: RADIUS, bubble: { y: now.current.y, len: now.current.len } };
+    const n = now.current;
+    return { w: panelW + room, h: panelH, panelW, radius: RADIUS, bubble: { y: n.y, len: n.len, squash: Math.min(1, Math.abs(n.vl) / 1200) } };
   }, []);
 
   const draw = useCallback(() => {
@@ -84,6 +97,25 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
       el.style.visibility = now.current.len > 1 ? 'visible' : 'hidden';
       el.style.top = `${now.current.y}px`;
       el.style.right = `${s.panelW + PAD_X}px`;
+    }
+    // Beads: the active one stretches along its path while it slides, then settles round.
+    const n = now.current;
+    const room = geo.current.room;
+    const a = beadA.current;
+    if (a) {
+      const stretch = Math.min(0.45, Math.hypot(n.vax, n.vay) / 1600);
+      const vertical = Math.abs(n.vay) >= Math.abs(n.vax);
+      a.setAttribute('cx', String(n.ax + room));
+      a.setAttribute('cy', String(n.ay));
+      const r = geo.current.bead;
+      a.setAttribute('rx', String(r * (vertical ? 1 - stretch * 0.35 : 1 + stretch)));
+      a.setAttribute('ry', String(r * (vertical ? 1 + stretch : 1 - stretch * 0.35)));
+    }
+    const h = beadH.current;
+    if (h) {
+      h.setAttribute('cx', String(n.hx + room));
+      h.setAttribute('cy', String(n.hy));
+      h.setAttribute('r', String(Math.max(0, n.hr)));
     }
   }, [shape]);
 
@@ -108,20 +140,30 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
     const step = (t: number) => {
       const n = now.current;
       const g = target.current;
-      if (reduce) {
-        Object.assign(n, { y: g.y, len: g.len, vy: 0, vl: 0 });
-      } else {
-        const dt = Math.min(0.032, (t - last) / 1000);
-        last = t;
-        n.vl += (K * (g.len - n.len) - C * n.vl) * dt;
-        n.vy += (K * (g.y - n.y) - C * n.vy) * dt;
-        n.len = Math.max(0, n.len + n.vl * dt);
-        n.y += n.vy * dt;
+      const springs: [keyof typeof n, keyof typeof n, number][] = [
+        ['len', 'vl', g.len], ['y', 'vy', g.y], ['ax', 'vax', g.ax], ['ay', 'vay', g.ay],
+        ['hx', 'vhx', g.hx], ['hy', 'vhy', g.hy], ['hr', 'vhr', g.hr],
+      ];
+      const dt = Math.min(0.032, (t - last) / 1000);
+      last = t;
+      let settled = true;
+      for (const [k, v, goal] of springs) {
+        if (reduce) {
+          n[k] = goal;
+          n[v] = 0;
+          continue;
+        }
+        n[v] += (K * (goal - n[k]) - C * n[v]) * dt;
+        n[k] += n[v] * dt;
+        if (Math.abs(goal - n[k]) > 0.3 || Math.abs(n[v]) > 0.5) settled = false;
       }
+      n.len = Math.max(0, n.len);
       draw();
-      const settled = Math.abs(g.len - n.len) < 0.3 && Math.abs(n.vl) < 0.5 && Math.abs(g.y - n.y) < 0.3 && Math.abs(n.vy) < 0.5;
       if (settled) {
-        Object.assign(n, { y: g.y, len: g.len, vy: 0, vl: 0 });
+        for (const [k, v, goal] of springs) {
+          n[k] = goal;
+          n[v] = 0;
+        }
         draw();
         bake();
       } else raf.current = requestAnimationFrame(step);
@@ -135,16 +177,29 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
     label.current.textContent = text;
     const len = Math.min(geo.current.room, ruler.current.offsetWidth + PAD_X * 2);
     ruler.current.textContent = ''; // measured; keep the text in one place only
-    const y = el.offsetTop + el.offsetHeight / 2;
-    if (now.current.len < 1) now.current.y = y; // a fresh bubble starts at the icon; an open one slides
-    target.current = { y, len, full: len };
+    const [x, y] = centre(el, frame.current!);
+    const n = now.current;
+    if (n.len < 1) n.y = y; // a fresh bubble starts at the icon; an open one slides
+    if (n.hr < 1) Object.assign(n, { hx: x, hy: y }); // a fresh hover bead swells up in place
+    target.current = { ...target.current, y, len, full: len, hx: x, hy: y, hr: geo.current.bead };
     run();
   }, [run]);
 
   const close = useCallback(() => {
-    target.current = { ...target.current, len: 0 };
+    target.current = { ...target.current, len: 0, hr: 0 };
     run();
   }, [run]);
+
+  // The active bead follows the current section; it stays after a click and slides on to the next one.
+  useEffect(() => {
+    const li = frame.current?.querySelector('[aria-current="true"]')?.parentElement;
+    if (!li || !frame.current) return;
+    const [x, y] = centre(li, frame.current);
+    const n = now.current;
+    if (!n.ax && !n.ay) Object.assign(n, { ax: x, ay: y }); // first placement: no slide in from the corner
+    target.current = { ...target.current, ax: x, ay: y };
+    run();
+  }, [active, run]);
 
   useEffect(() => {
     refract.current = canRefract();
@@ -153,10 +208,18 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
     const narrow = matchMedia('(max-width: 600px)');
     const measure = () => {
       const room = narrow.matches ? 0 : ROOM; // phones: a bottom bar with no hover, so no bubble
-      geo.current = { panelW: Math.round(el.offsetWidth), panelH: Math.round(el.offsetHeight), room };
+      const btn = el.querySelector('button');
+      const bead = btn ? Math.min(btn.offsetWidth, btn.offsetHeight) / 2 - 1 : 21;
+      geo.current = { panelW: Math.round(el.offsetWidth), panelH: Math.round(el.offsetHeight), room, bead };
       if (body.current) {
         body.current.style.width = `${geo.current.panelW + room}px`;
         body.current.style.height = `${geo.current.panelH}px`;
+      }
+      const li = el.querySelector('[aria-current="true"]')?.parentElement;
+      if (li) {
+        const [x, y] = centre(li, el);
+        Object.assign(now.current, { ax: x, ay: y });
+        Object.assign(target.current, { ax: x, ay: y });
       }
       draw();
       bake();
@@ -229,6 +292,27 @@ export function Dock({ active, onSelect, muted, onToggleMute, onReplay }: Props)
             <path ref={pathRef(3)} fill={`url(#${id}h)`} />
             <path ref={pathRef(4)} className={styles.glow} />
             <path ref={pathRef(5)} fill="none" stroke={`url(#${id}r)`} strokeWidth="2" />
+          </svg>
+          {/* Glass beads: blurred and re-thresholded so nearby beads merge into one drop, then lit at the rim. */}
+          <svg className={styles.beads}>
+            <filter id={`${id}g`} filterUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="2000" colorInterpolationFilters="sRGB">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+              <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12" result="g" />
+              <feComponentTransfer in="g" result="fill"><feFuncA type="linear" slope="0.14" /></feComponentTransfer>
+              <feOffset in="g" dx="1.4" dy="1.4" result="gs" />
+              <feComposite in="g" in2="gs" operator="out" result="lit" />
+              <feFlood floodColor="#e9f1ef" floodOpacity="0.55" />
+              <feComposite in2="lit" operator="in" result="litc" />
+              <feOffset in="g" dx="-1" dy="-1" result="gs2" />
+              <feComposite in="g" in2="gs2" operator="out" result="shade" />
+              <feFlood floodColor="#e9f1ef" floodOpacity="0.16" />
+              <feComposite in2="shade" operator="in" result="shadec" />
+              <feMerge><feMergeNode in="fill" /><feMergeNode in="litc" /><feMergeNode in="shadec" /></feMerge>
+            </filter>
+            <g filter={`url(#${id}g)`}>
+              <ellipse ref={beadA} className={styles.beadActive} />
+              <circle ref={beadH} className={styles.beadHover} r="0" />
+            </g>
           </svg>
           <span ref={label} className={styles.label} />
         </div>

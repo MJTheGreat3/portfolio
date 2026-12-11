@@ -28,11 +28,11 @@ export type DockShape = {
   h: number; // layer height (the panel's height)
   panelW: number;
   radius: number;
-  bubble: { y: number; len: number }; // centre line of the bubble and how far it reaches out of the panel
+  bubble: { y: number; len: number; squash?: number }; // centre line, reach out of the panel, and 0..1 thinning while it stretches fast
 };
 
 export const BUBBLE_H = 36;
-const FILLET = 16;
+const FILLET = 24; // a wide, soft neck so the bubble reads as a drop pulled out of the panel
 
 /** The dock outline: panel on the right of the layer, bubble reaching left at height bubble.y. */
 export function dockSdf({ w, h, panelW, radius, bubble }: DockShape): Sdf {
@@ -40,7 +40,7 @@ export function dockSdf({ w, h, panelW, radius, bubble }: DockShape): Sdf {
   const panel = roundBox(left + panelW / 2, h / 2, panelW / 2, h / 2, radius);
   if (bubble.len < 0.5) return panel;
   const grow = Math.min(1, bubble.len / 32); // a small bump first, a full pill once it has room
-  const bh = BUBBLE_H * (0.55 + 0.45 * grow);
+  const bh = BUBBLE_H * (0.55 + 0.45 * grow) * (1 - 0.22 * (bubble.squash ?? 0));
   const x0 = left - bubble.len;
   const x1 = left + radius; // the pill starts inside the panel so the two are one body
   const pill = roundBox((x0 + x1) / 2, bubble.y, (x1 - x0) / 2, bh / 2, bh / 2);
